@@ -1,0 +1,47 @@
+import manifest from '../../images/manifest.json';
+
+const DEFAULT_SET = 'set_space';
+// Up to this aspect mismatch the image is cropped to fill the slot
+// (≤ ~23% of one side lost). Beyond it the whole image is shown over a
+// blurred copy of itself, so there are never empty bars.
+const COVER_LIMIT = Math.log(1.3);
+// Images whose score is this close to the best one are equally good:
+// pick among them for variety.
+const SCORE_SLACK = 0.05;
+// How much a low-resolution image is penalised, per e-fold of upscaling.
+const LOW_RES_WEIGHT = 0.1;
+
+const usage = new Map();
+
+export function getSet(setName) {
+  return manifest[setName] || manifest[DEFAULT_SET];
+}
+
+// Choose the best image of the set for a slot of width×height CSS px.
+// Returns { file, mode: 'cover' | 'fill', pixelated }.
+export function pickImage(setName, width, height) {
+  const set = getSet(setName);
+  const target = Math.log(width / height);
+  const neededWidth = width * (window.devicePixelRatio || 1);
+
+  const scored = set.images.map((image) => {
+    const distance = Math.abs(Math.log(image.w / image.h) - target);
+    const upscale = Math.max(0, Math.log(neededWidth / image.w));
+    return { image, distance, score: distance + LOW_RES_WEIGHT * upscale };
+  });
+  const best = Math.min(...scored.map((s) => s.score));
+  const pool = scored.filter((s) => s.score <= best + SCORE_SLACK);
+
+  // Prefer images used least on this page, so neighbours differ.
+  const useCount = (s) => usage.get(`${setName}/${s.image.file}`) || 0;
+  const minUse = Math.min(...pool.map(useCount));
+  const fresh = pool.filter((s) => useCount(s) === minUse);
+  const choice = fresh[Math.floor(Math.random() * fresh.length)];
+  usage.set(`${setName}/${choice.image.file}`, minUse + 1);
+
+  return {
+    file: choice.image.file,
+    mode: choice.distance <= COVER_LIMIT ? 'cover' : 'fill',
+    pixelated: Boolean(set.pixelated),
+  };
+}

@@ -19,8 +19,8 @@ src/
     adProcessor.js               # Detection pipeline: batching, measuring, dedup, apply
     replaceAd.js                 # Builds the shadow-DOM art frame
     overlayUtils.js              # Modal detection + hide helpers
-    getImageName.js              # Maps ad dimensions → image variant name
-    functions.js                 # Small helpers: shadow DOM search, URL builder, random picker
+    imagePicker.js               # Picks best image + fit mode for a slot (uses images/manifest.json)
+    functions.js                 # URL builder
     defaultWhiteList.js          # Hard-coded domains always excluded
   popup/
     popup.html                   # Extension popup UI
@@ -29,10 +29,11 @@ src/
     index.css                    # Popup styles (Lora font, flexbox, #007acc palette)
   fonts/                         # Lora variable font files
 
-images/
-  set_animals/ set_cats/ set_city/ set_flower/
-  set_movies/ set_painting/ set_pixel/ set_space/
-                                 # Each set contains files named like ratio_4_3_v2.png
+assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
+images/                          # GENERATED WebP sets + manifest.json (npm run images)
+scripts/build-images.mjs         # Asset pipeline (sharp)
+scripts/package.sh               # Zip for Chrome Web Store (npm run package → dist/)
+test/harness.html                # Runs the bundle with a fake chrome API
 
 build/                           # Webpack output — DO NOT edit directly
 manifest.json                    # Extension manifest (v3)
@@ -77,8 +78,7 @@ src/background.js (bundled)
   - else → `createArtFrame` inserted **before** the ad; ad stays in DOM with `data-aa-hidden`
 - **Frame** ([replaceAd.js](src/content_script/replaceAd.js)): `<adstoart-frame data-aa-replaced>` with closed
   shadow root (img + close button), so page CSS can't touch it; clicks never reach ad links.
-- **Image choice** ([getImageName.js](src/content_script/getImageName.js)): nearest aspect ratio (log distance)
-  among real file sizes. File names are historical: `ratio_2_1` is 300×600 (tall), `ratio_4_3` is 300×250.
+- **Image choice**: see Image Sets below.
 
 ### Testing without loading the extension
 
@@ -100,22 +100,29 @@ Add new selectors to this array — the rest of the pipeline picks them up autom
 
 ---
 
-## Image Sets
-
-Each set lives in `images/set_<name>/` and must contain images named by ratio + variant:
+## Image Sets (asset pipeline)
 
 ```
-ratio_1_1_v1.png … ratio_1_1_v4.png
-ratio_4_3_v1.png … ratio_4_3_v4.png
-ratio_6_5_v1.png … ratio_6_5_v4.png
-ratio_1_3_v1.png … ratio_1_3_v4.png
-ratio_2_1_v1.png … ratio_2_1_v4.png
-ratio_10_1_v1.png … ratio_10_1_v4.png
-ratio_8_1_v1.png … ratio_8_1_v4.png
-default_v1.png … default_v4.png
+assets/sets/<set>/*.png            ready-made images (sources, not shipped)
+assets/sets/<set>/masters/*.jpg    optional large originals → cut into 13 slot
+                                   shapes (970x90 … 120x600) at up to 2x with
+                                   saliency crop (sharp attention strategy)
+assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true }
+        │  npm run images  (scripts/build-images.mjs)
+        ▼
+images/<set>/*.webp                shipped, committed
+images/manifest.json               { set: { pixelated, images: [{file,w,h}] } }
+                                   imported into content.bundle.js at build time
 ```
 
-`manifest.json` must list the set folder under `web_accessible_resources` for `chrome.runtime.getURL` to work.
+Runtime ([imagePicker.js](src/content_script/imagePicker.js)) scores every image of the set by
+aspect distance (log space) + low-resolution penalty, picks randomly among near-best,
+preferring images used least on the page. Mismatch ≤ 1.3× → `cover` (slight crop);
+larger → `fill` (whole image over a blurred copy, never empty bars).
+File names don't matter any more — sizes come from the manifest.
+
+New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
+add a radio in popup.html, add `images/set_<name>/*` to `web_accessible_resources`.
 
 ---
 
@@ -135,6 +142,8 @@ Settings changes take effect on the **next page load** — the content script re
 ```bash
 npm run build         # development build (source maps)
 npm run build:prod    # production build (minified)
+npm run images        # regenerate images/ from assets/sets/
+npm run package       # prod build + dist/adstoart-<version>.zip for the Web Store
 npm run release:patch # bumps patch version + prod build
 ```
 
@@ -149,7 +158,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 1. **Selectors must be specific** — every inline selector is also hidden by CSS at document_start.
 2. **`data-aa-replaced`** marks our frames (observer ignores them); **`data-aa-hidden`** marks hidden ads (CSS keeps them hidden).
-3. **Image file naming** must follow `<ratio>_v<1-4>.png` exactly — `getImageName.js` generates names; the files must match.
+3. **Never edit `images/` by hand** — it's generated from `assets/sets/` by `npm run images`.
 4. **`web_accessible_resources`** in `manifest.json` must include every image folder — otherwise `chrome.runtime.getURL` returns a blocked URL.
 5. **`chrome.storage.sync`** is for settings; **`chrome.storage.local`** is for the whitelist. Don't cross these.
 
@@ -159,7 +168,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 | Issue | Location | Notes |
 |---|---|---|
-| Letterboxing on unusual slot ratios | `getImageName.js` | Only 7 image ratios at 1x; next step is an asset pipeline + cover/blur fill |
+| Built-in sets are 1x and only 7 ratios | `assets/sets/` | Add masters/ per set for full 2x coverage of all slot shapes |
 | Turning the extension off doesn't restore already-replaced ads | `content.js` | Needs a page reload |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
@@ -170,7 +179,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 **Add a new ad selector**: append to the array in [src/content_script/adSelectors.js](src/content_script/adSelectors.js).
 
 **Add a new image set**:
-1. Create `images/set_<name>/` with all ratio/variant files.
+1. Create `assets/sets/set_<name>/` (images and/or `masters/`), run `npm run images`.
 2. Add a radio button in [src/popup/popup.html](src/popup/popup.html).
 3. Add the folder to `web_accessible_resources` in `manifest.json`.
 

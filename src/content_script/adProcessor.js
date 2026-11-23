@@ -1,6 +1,4 @@
 import { createArtFrame, REPLACED_ATTR } from './replaceAd.js';
-import { getImageName } from './getImageName.js';
-import { getUrlForImage } from './functions.js';
 import {
   HIDDEN_ATTR,
   findBackdrops,
@@ -52,7 +50,7 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName }) 
   let scheduled = false;
   const pending = new Set();
   const seen = new WeakSet();
-  const frames = []; // { host, img, imageName }
+  const frames = []; // { host, show }
 
   const mutationObserver = new MutationObserver((mutations) => {
     for (const { addedNodes } of mutations) {
@@ -163,19 +161,15 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName }) 
       hideElement(job.element);
       return;
     }
-    const imageName = getImageName(job.width, job.height);
-    const { host, img } = createArtFrame({
-      width: job.width,
-      height: job.height,
-      imageName,
-      setName: currentSet,
-    });
+    const frame = createArtFrame({ width: job.width, height: job.height });
+    frame.show(currentSet);
+    const { host } = frame;
     // Insert exactly where the ad was and keep the ad node hidden in the
     // DOM: ad scripts that still reference it keep working instead of
     // throwing or re-injecting a fresh ad somewhere else.
     job.element.before(host);
     hideElement(job.element);
-    frames.push({ host, img, imageName });
+    frames.push(frame);
   }
 
   function flush() {
@@ -223,9 +217,7 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName }) 
 
   function setSet(name) {
     currentSet = name;
-    frames.forEach(({ img, imageName }) => {
-      img.src = getUrlForImage(imageName, name);
-    });
+    frames.forEach((frame) => frame.host.isConnected && frame.show(name));
   }
 
   // Cheap rescan: picks up slots whose layout settled after load.

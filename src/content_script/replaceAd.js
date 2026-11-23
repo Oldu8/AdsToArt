@@ -1,4 +1,5 @@
 import { getUrlForImage } from './functions.js';
+import { pickImage } from './imagePicker.js';
 
 export const REPLACED_ATTR = 'data-aa-replaced';
 // Custom tag: site rules like `div { ... }` or `img { ... }` never match it,
@@ -6,14 +7,43 @@ export const REPLACED_ATTR = 'data-aa-replaced';
 const FRAME_TAG = 'adstoart-frame';
 
 const FRAME_CSS = `
+  .frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: rgba(128, 128, 128, 0.12);
+  }
   img {
+    position: absolute;
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
     user-select: none;
     -webkit-user-drag: none;
   }
+  /* "cover": the image fills the slot, cropped slightly at the edges. */
+  .fg {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
+  .fg.loaded { opacity: 1; }
+  /* "fill": the whole image over a blurred, darkened copy of itself. */
+  .bg { display: none; }
+  .fill .bg {
+    display: block;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    filter: blur(16px) saturate(1.15) brightness(0.7);
+  }
+  .fill .fg {
+    object-fit: contain;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+  }
+  .pixelated img.fg { image-rendering: pixelated; }
   button {
     all: initial;
     position: absolute;
@@ -54,24 +84,34 @@ function hostStyle(width, height) {
     .join(';');
 }
 
+function makeImage(className) {
+  const img = document.createElement('img');
+  img.className = className;
+  img.alt = '';
+  img.decoding = 'async';
+  img.loading = 'lazy';
+  img.draggable = false;
+  return img;
+}
+
 // Build the art frame that is inserted in place of an ad.
-// Returns the host element (to insert) and the <img> (to swap sets later).
-export function createArtFrame({ width, height, imageName, setName }) {
+// `show(setName)` (re)picks the image for the frame size — also used when
+// the user switches sets.
+export function createArtFrame({ width, height }) {
   const host = document.createElement(FRAME_TAG);
   host.setAttribute(REPLACED_ATTR, '');
   host.style.cssText = hostStyle(width, height);
 
   const shadow = host.attachShadow({ mode: 'closed' });
-
   const style = document.createElement('style');
   style.textContent = FRAME_CSS;
 
-  const img = document.createElement('img');
-  img.alt = '';
-  img.decoding = 'async';
-  img.loading = 'lazy';
-  img.draggable = false;
-  img.src = getUrlForImage(imageName, setName);
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  const bg = makeImage('bg');
+  const fg = makeImage('fg');
+  fg.addEventListener('load', () => fg.classList.add('loaded'));
+  frame.append(bg, fg);
 
   const close = document.createElement('button');
   close.type = 'button';
@@ -86,6 +126,19 @@ export function createArtFrame({ width, height, imageName, setName }) {
     event.stopPropagation();
   });
 
-  shadow.append(style, img, close);
-  return { host, img };
+  shadow.append(style, frame, close);
+
+  function show(setName) {
+    const { file, mode, pixelated } = pickImage(setName, width, height);
+    const src = getUrlForImage(file, setName);
+    frame.classList.toggle('fill', mode === 'fill');
+    frame.classList.toggle('pixelated', pixelated);
+    fg.classList.remove('loaded');
+    fg.src = src;
+    // Same URL: the browser fetches and decodes it once for both.
+    if (mode === 'fill') bg.src = src;
+    else bg.removeAttribute('src');
+  }
+
+  return { host, show };
 }

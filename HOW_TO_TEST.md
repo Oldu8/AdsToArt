@@ -5,6 +5,7 @@
 ```bash
 npm install       # только если node_modules нет
 npm run build     # собрать в build/
+npm run images    # только если менялись картинки в assets/sets/
 ```
 
 ## 2. Загрузить в Chrome
