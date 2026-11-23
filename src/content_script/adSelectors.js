@@ -1,4 +1,6 @@
 // Selectors for inline/flow ads — replaced with artwork images.
+// Keep them specific: every selector is also hidden by CSS at document_start,
+// so a broad one (e.g. iframe[src*='ads'] matched "uploads") hides real content.
 export const inlineAdSelectors = [
   // by id
   '[id^="dclk-studio-creative"]',
@@ -34,7 +36,6 @@ export const inlineAdSelectors = [
   "img[src*='googlesyndication.com']",
   "img[src*='trafmag']",
   "img[src*='cummerata.link']",
-  "img[src*='googlesyndication']",
   "img[src*='oritoee']",
   "img[alt='ads']",
   "img[alt='Advertisement']",
@@ -50,7 +51,8 @@ export const inlineAdSelectors = [
   'iframe[id*="ad_iframe"]',
   'iframe[title*="advertisement"]',
   'iframe[name*="aswift"]',
-  "iframe[src*='ads']",
+  "iframe[src*='doubleclick.net']",
+  "iframe[src*='/ads/']",
   "iframe[src*='mobtrafmag']",
 
   // a tags
@@ -80,7 +82,6 @@ export const inlineAdSelectors = [
   "div[id*='MarketGid']",
   "div[id*='div-mps-ad']",
   'div.adsbygoogle',
-  'div[id*="yandex"]',
   'div[id*="google_ad"]',
   'div[id*="_fs-ad-iframe-container"]',
   'div[id*="sidebar-ad"]',
@@ -100,13 +101,9 @@ export const overlayAdSelectors = [
   '._cm-native-ad',
   '.trc-content-sponsored',
   '.inart-ad',
-  '.needsclick',
   '.promotedlink',
   "a[rel*='sponsored'] .thumbBlock",
 ];
-
-// Combined export kept for backward compatibility (e.g. shadow DOM scan).
-export const adSelectors = [...inlineAdSelectors, ...overlayAdSelectors];
 
 // ^= selects elements with attribute values that start with the specified string.
 // $= selects elements with attribute values that end with the specified string.

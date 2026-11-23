@@ -1,34 +1,43 @@
 import { getRandomImageName } from './functions.js';
 
+// Real pixel sizes of the files in every images/set_* folder.
+// Note: the names are historical — "ratio_2_1" is actually a tall 1:2 image
+// and "ratio_4_3" is 6:5. Selection works from these sizes, not from names.
+const IMAGE_SIZES = {
+  ratio_10_1: [970, 90],
+  ratio_8_1: [728, 90],
+  ratio_6_5: [338, 280],
+  ratio_4_3: [300, 250],
+  ratio_1_1: [300, 300],
+  ratio_2_1: [300, 600],
+  ratio_1_3: [160, 600],
+};
+
+const VARIANTS = 4;
+
+// Pick the image group whose aspect ratio is closest to the slot's.
+// Distance is measured in log space so 2:1 vs 1:1 and 1:2 vs 1:1 are equal.
 export function getRatio(width, height) {
-  const ratio = width / height;
-
-  // Handle specific known standard ad sizes first
-  if (width === 970 && height === 90) return 'ratio_10_1'; // Leaderboard size
-  if (width === 728 && height === 90) return 'ratio_8_1'; // Leaderboard size
-  if (width === 300 && height === 250) return 'ratio_4_3'; // Medium rectangle
-  if (width === 336 && height === 280) return 'ratio_6_5'; // Large rectangle
-  if (width === 300 && height === 600) return 'ratio_2_1'; // Half-page
-  if (width === 160 && height === 600) return 'ratio_1_3'; // Wide skyscraper
-
-  // Standard ratio checks
-  if (Math.abs(ratio - 1) < 0.05) return 'ratio_1_1'; // Square
-  if (Math.abs(ratio - 4 / 3) < 0.05) return 'ratio_4_3'; // Rectangle
-  if (Math.abs(ratio - 1 / 3) < 0.05) return 'ratio_1_3'; // Skyscraper
-  if (Math.abs(ratio - 10 / 1) < 0.05) return 'ratio_10_1'; // Leaderboard
-  if (Math.abs(ratio - 2 / 1) < 0.05) return 'ratio_2_1'; // Widescreen rectangle
-
-  // TODO: maybe we can use this not popular sizes somewhere else ?
-  // if (Math.abs(ratio - 4 / 1) < 0.05) return "ratio_4_1"; // Leaderboard
-  // if (Math.abs(ratio - 3 / 2) < 0.05) return "ratio_3_2"; // Standard rectangle
-  // if (Math.abs(ratio - 2 / 3) < 0.05) return "ratio_2_3"; // Tall rectangle
-  // if (Math.abs(ratio - 16 / 9) < 0.05) return "ratio_16_9"; // Widescreen
-
-  return 'default';
+  if (!(width > 0) || !(height > 0)) return 'default';
+  const target = Math.log(width / height);
+  let best = 'default';
+  let bestDistance = Infinity;
+  for (const [name, [w, h]] of Object.entries(IMAGE_SIZES)) {
+    const distance = Math.abs(Math.log(w / h) - target);
+    if (distance < bestDistance) {
+      best = name;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
 export function getImageName(width, height) {
-  const ratioImage = getRatio(width, height);
-  const imageName = getRandomImageName(ratioImage, 4);
-  return imageName;
+  const ratio = getRatio(width, height);
+  // Square slots can use both square groups ("ratio_1_1" and "default"),
+  // which doubles the variety.
+  if (ratio === 'ratio_1_1' && Math.random() < 0.5) {
+    return getRandomImageName('default', VARIANTS);
+  }
+  return getRandomImageName(ratio, VARIANTS);
 }

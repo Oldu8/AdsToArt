@@ -1,3 +1,5 @@
+import { normalizeDomain } from '../content_script/defaultWhiteList.js';
+
 const addCurrentTabBtn = document.getElementById('add-current-tab');
 const addManuallyBtn = document.getElementById('add-manually');
 const manualInput = document.getElementById('manual-input');
@@ -21,13 +23,16 @@ addManuallyBtn.addEventListener('click', () => {
     addManuallyBtn.innerHTML === 'Add Manually' ? '#007bff' : '#ddd';
 });
 
-// Function to extract domain and add to whitelist
 function handleSubmit() {
-  if (manualInput.value.trim() !== '') {
-    const domain = getDomainFromUrl(manualInput.value);
-    addToWhitelist(domain);
-    manualInput.value = '';
+  const domain = normalizeDomain(manualInput.value);
+  if (!domain) {
+    manualInput.setCustomValidity('Enter a domain like example.com');
+    manualInput.reportValidity();
+    return;
   }
+  manualInput.setCustomValidity('');
+  addToWhitelist(domain);
+  manualInput.value = '';
 }
 
 // Function to clear input field
@@ -38,31 +43,21 @@ function handleClear() {
 // Add current tab's domain to the whitelist
 addCurrentTabBtn.addEventListener('click', () => {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs.length > 0) {
-      const url = new URL(tabs[0].url);
-      console.log(url);
-      const domain = getDomainFromUrl(url.hostname);
-      addToWhitelist(domain);
-    }
+    const tabUrl = tabs[0]?.url || '';
+    // chrome://, file:// and the Web Store have no domain to whitelist.
+    if (!/^https?:/.test(tabUrl)) return;
+    const domain = normalizeDomain(tabUrl);
+    if (domain) addToWhitelist(domain);
   });
 });
 
 // Add manually entered domain to the whitelist
-manualInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter' && manualInput.value.trim() !== '') {
-    const domain = getDomainFromUrl(manualInput.value);
-    addToWhitelist(domain);
-    manualInput.value = '';
-  }
+manualInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleSubmit();
 });
-
-function getDomainFromUrl(url) {
-  // Extract the domain from the URL
-  return url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, '').split('/')[0];
-}
+manualInput.addEventListener('input', () => manualInput.setCustomValidity(''));
 
 function addToWhitelist(domain) {
-  console.log(domain);
   chrome.storage.local.get(['whitelist'], (result) => {
     const whitelist = result.whitelist || [];
     if (!whitelist.includes(domain)) {
@@ -130,8 +125,10 @@ export function displayWhitelist() {
 function editDomain(index) {
   chrome.storage.local.get(['whitelist'], (result) => {
     const whitelist = result.whitelist || [];
-    const newDomain = prompt('Edit domain:', whitelist[index]);
-    if (newDomain && newDomain !== whitelist[index]) {
+    const input = prompt('Edit domain:', whitelist[index]);
+    if (input === null) return;
+    const newDomain = normalizeDomain(input);
+    if (newDomain && newDomain !== whitelist[index] && !whitelist.includes(newDomain)) {
       whitelist[index] = newDomain;
       chrome.storage.local.set({ whitelist }, displayWhitelist);
     }
@@ -151,4 +148,4 @@ submitButton.addEventListener('click', handleSubmit);
 clearButton.addEventListener('click', handleClear);
 
 // Load whitelist on screen load
-document.addEventListener('DOMContentLoaded', displayWhitelist);
+displayWhitelist();

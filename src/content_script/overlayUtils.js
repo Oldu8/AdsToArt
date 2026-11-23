@@ -1,32 +1,43 @@
-export function isModalOrPopup(element) {
-  const style = window.getComputedStyle(element);
+export const HIDDEN_ATTR = 'data-aa-hidden';
+
+function viewport() {
+  return {
+    vw: window.innerWidth || document.documentElement.clientWidth,
+    vh: window.innerHeight || document.documentElement.clientHeight,
+  };
+}
+
+// Fixed/sticky element with a high z-index covering >40% of the viewport
+// in both axes: a modal or interstitial, which we hide instead of replacing.
+export function isModalOrPopup(element, style = window.getComputedStyle(element)) {
   if (style.position !== 'fixed' && style.position !== 'sticky') return false;
   const zIndex = parseInt(style.zIndex, 10);
   if (isNaN(zIndex) || zIndex <= 100) return false;
   const rect = element.getBoundingClientRect();
-  if (rect.width === 0 && rect.height === 0) return false;
-  const vw = window.innerWidth || document.documentElement.clientWidth;
-  const vh = window.innerHeight || document.documentElement.clientHeight;
-  if (vw === 0 || vh === 0) return false;
-  // Must cover >40% of viewport in both axes to qualify as overlay
+  const { vw, vh } = viewport();
+  if (!vw || !vh || (rect.width === 0 && rect.height === 0)) return false;
   return rect.width / vw > 0.4 && rect.height / vh > 0.4;
 }
 
-export function hideAd(element) {
-  element.style.setProperty('display', 'none', 'important');
-  const parent = element.parentNode;
-  if (!parent) return;
-  // Also hide any fixed backdrop sibling covering >70% of viewport
-  Array.from(parent.children).forEach((sibling) => {
-    if (sibling === element) return;
-    const s = window.getComputedStyle(sibling);
-    if (s.position !== 'fixed') return;
+// Fixed siblings covering >70% of the viewport (modal backdrops).
+// Read-only: returns the elements so hiding can happen in the write phase.
+export function findBackdrops(element) {
+  const parent = element.parentElement;
+  if (!parent) return [];
+  const { vw, vh } = viewport();
+  if (!vw || !vh) return [];
+  return Array.from(parent.children).filter((sibling) => {
+    if (sibling === element) return false;
+    if (window.getComputedStyle(sibling).position !== 'fixed') return false;
     const r = sibling.getBoundingClientRect();
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    if (vw === 0 || vh === 0) return;
-    if (r.width / vw > 0.7 && r.height / vh > 0.7) {
-      sibling.style.setProperty('display', 'none', 'important');
-    }
+    return r.width / vw > 0.7 && r.height / vh > 0.7;
   });
+}
+
+// Hidden through an attribute matched by our stylesheet
+// ([data-aa-hidden] { display: none !important }), so ad scripts that
+// reset element.style.display cannot bring the ad back.
+export function hideElement(element) {
+  element.setAttribute(HIDDEN_ATTR, '');
+  element.style.setProperty('display', 'none', 'important');
 }

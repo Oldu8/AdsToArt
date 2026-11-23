@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AdsToArt harness</title>
+    <!--
+      Runs build/content.bundle.js in a normal page with a fake `chrome` API.
+      Serve the repo root (python3 -m http.server 8765) and open
+      http://localhost:8765/test/harness.html. Query params:
+        ?set=set_cats      initial image set
+        ?enabled=0         start disabled
+        ?whitelist=localhost
+    -->
+    <script>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const listeners = [];
+        const stores = {
+          sync: {
+            enabled: params.get('enabled') !== '0',
+            selectedSet: params.get('set') || 'set_space',
+          },
+          local: {
+            whitelist: params.get('whitelist') ? [params.get('whitelist')] : [],
+          },
+        };
+        const area = (name) => ({
+          get: (keys, cb) => {
+            const out = {};
+            [].concat(keys).forEach((k) => {
+              if (k in stores[name]) out[k] = stores[name][k];
+            });
+            if (cb) return cb(out);
+            return Promise.resolve(out);
+          },
+          set: (values) => {
+            const changes = {};
+            Object.entries(values).forEach(([k, v]) => {
+              changes[k] = { oldValue: stores[name][k], newValue: v };
+              stores[name][k] = v;
+            });
+            listeners.forEach((l) => l(changes, name));
+            return Promise.resolve();
+          },
+        });
+        window.chrome = {
+          runtime: { getURL: (p) => `/${p}` },
+          storage: {
+            sync: area('sync'),
+            local: area('local'),
+            onChanged: { addListener: (l) => listeners.push(l) },
+          },
+        };
+      })();
+    </script>
+    <script src="/build/content.bundle.js"></script>
+    <style>
+      body { font: 14px system-ui, sans-serif; margin: 0; background: #f4f4f4; }
+      main { display: grid; grid-template-columns: 1fr 320px; gap: 24px; max-width: 1100px; margin: 0 auto; padding: 16px; }
+      section { background: #fff; padding: 12px; margin-bottom: 16px; border: 1px solid #ddd; }
+      h3 { margin: 0 0 8px; font-size: 13px; color: #555; }
+      .row { display: flex; gap: 8px; align-items: center; }
+      #controls { position: sticky; top: 0; background: #222; color: #fff; padding: 8px 16px; z-index: 5; }
+    </style>
+  </head>
+  <body>
+    <div id="controls">
+      Set:
+      <button data-set="set_space">space</button>
+      <button data-set="set_cats">cats</button>
+      <button data-set="set_pixel">pixel</button>
+      <button id="add-ad">add ad dynamically</button>
+      <button id="show-mobile">show hidden slot</button>
+    </div>
+    <main>
+      <div>
+        <section data-case="leaderboard">
+          <h3>728×90 GPT slot</h3>
+          <div id="div-gpt-ad-1" style="width:728px;height:90px">
+            <iframe id="google_ads_iframe_1" style="width:728px;height:90px;border:0"></iframe>
+          </div>
+          <p>Text after the ad must stay after the art.</p>
+        </section>
+
+        <section data-case="billboard">
+          <h3>970×250 billboard (capped to container)</h3>
+          <div class="adsbygoogle" style="display:block;width:970px;height:250px;background:#fcc"></div>
+        </section>
+
+        <section data-case="blocked">
+          <h3>Blocked AdSense slot (empty ins, 0×0)</h3>
+          <ins class="adsbygoogle" data-ad-client="ca-pub-1"></ins>
+        </section>
+
+        <section data-case="mobile">
+          <h3>320×50 mobile banner</h3>
+          <div data-google-query-id="x" style="width:320px;height:50px;background:#fcc"></div>
+        </section>
+
+        <section data-case="adlink">
+          <h3>Ad link with image (click must not navigate)</h3>
+          <a href="https://example.com/adclick?x=1" style="display:block;width:300px;height:250px;background:#fcc">ad</a>
+        </section>
+
+        <section data-case="hidden">
+          <h3>Slot hidden by the site (display:none) — appears on button</h3>
+          <div id="mobile-slot" class="bannerAd" style="display:none;width:300px;height:250px;background:#fcc"></div>
+        </section>
+
+        <section data-case="false-positives">
+          <h3>Must NOT be touched</h3>
+          <iframe id="uploads" src="about:blank#uploads" title="uploads" style="width:300px;height:60px"></iframe>
+          <button class="needsclick">Real button (.needsclick)</button>
+          <div id="yandex-map" style="width:300px;height:40px;background:#cfc">Yandex map embed</div>
+          <img id="tracking" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="ads" width="1" height="1" />
+        </section>
+
+        <section data-case="dynamic" id="dynamic"><h3>Dynamically added</h3></section>
+      </div>
+      <aside>
+        <section data-case="sidebar">
+          <h3>Sidebar: two separate ads in one container</h3>
+          <div class="sidebar">
+            <div class="adv" style="width:300px;height:250px;background:#fcc"></div>
+            <p>between</p>
+            <div class="adv" style="width:300px;height:600px;background:#fcc"></div>
+          </div>
+        </section>
+        <section data-case="duplicate">
+          <h3>Two matches in the same spot</h3>
+          <div style="position:relative;width:300px;height:250px">
+            <div data-ad-id="a" style="position:absolute;inset:0;background:#fcc"></div>
+            <div data-ad-id="b" style="position:absolute;inset:0;background:#fcc"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <div class="inart-ad" style="position:fixed;bottom:0;left:0;right:0;height:80px;background:red;z-index:9">overlay ad</div>
+
+    <script>
+      document.querySelectorAll('[data-set]').forEach((b) =>
+        b.addEventListener('click', () => chrome.storage.sync.set({ selectedSet: b.dataset.set }))
+      );
+      document.getElementById('add-ad').addEventListener('click', () => {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = '<div><div id="div-gpt-ad-dyn" style="width:300px;height:250px;background:#fcc"><iframe id="google_ads_iframe_dyn" style="width:300px;height:250px;border:0"></iframe></div></div>';
+        document.getElementById('dynamic').appendChild(wrap);
+      });
+      document.getElementById('show-mobile').addEventListener('click', () => {
+        document.getElementById('mobile-slot').style.display = 'block';
+      });
+    </script>
+  </body>
+</html>

@@ -1,9 +1,8 @@
-// Get the toggle and set select elements
+const DEFAULT_SET = 'set_space';
+
 const toggle = document.getElementById('toggle');
-const setSelect = document.getElementById('set-select');
 const imageOptions = document.querySelectorAll('input[name="image-set"]');
 
-// Save the enabled state when the toggle is changed
 toggle.addEventListener('change', () => {
   chrome.storage.sync.set({ enabled: toggle.checked });
 });
@@ -14,41 +13,26 @@ imageOptions.forEach((option) => {
   });
 });
 
-// Load settings from storage
 chrome.storage.sync.get(['enabled', 'selectedSet'], (result) => {
-  toggle.checked = result.enabled ?? true; // Default to enabled
-
-  const selectedSet = result.selectedSet ?? 'set_green'; // Default to green set
+  toggle.checked = result.enabled ?? true;
+  const selectedSet = result.selectedSet || DEFAULT_SET;
   const selectedOption = document.querySelector(
-    `input[value="${selectedSet}"]`
+    `input[name="image-set"][value="${selectedSet}"]`
   );
-  if (selectedOption) {
-    selectedOption.checked = true;
-  }
+  if (selectedOption) selectedOption.checked = true;
 });
 
-// Save the toggle state when it's changed
-toggle.addEventListener('change', () => {
-  chrome.storage.sync.set({ enabled: toggle.checked });
-});
+const tabs = [
+  ['select-set-tab', 'select-set-screen'],
+  ['whitelist-tab', 'whitelist-screen'],
+];
 
-document.addEventListener('DOMContentLoaded', () => {
-  const selectSetTab = document.getElementById('select-set-tab');
-  const whitelistTab = document.getElementById('whitelist-tab');
-  const selectSetScreen = document.getElementById('select-set-screen');
-  const whitelistScreen = document.getElementById('whitelist-screen');
-
-  selectSetTab.addEventListener('click', () => {
-    selectSetTab.classList.add('active');
-    whitelistTab.classList.remove('active');
-    selectSetScreen.classList.add('active');
-    whitelistScreen.classList.remove('active');
-  });
-
-  whitelistTab.addEventListener('click', () => {
-    whitelistTab.classList.add('active');
-    selectSetTab.classList.remove('active');
-    whitelistScreen.classList.add('active');
-    selectSetScreen.classList.remove('active');
+tabs.forEach(([tabId]) => {
+  document.getElementById(tabId).addEventListener('click', () => {
+    tabs.forEach(([otherTab, otherScreen]) => {
+      const active = otherTab === tabId;
+      document.getElementById(otherTab).classList.toggle('active', active);
+      document.getElementById(otherScreen).classList.toggle('active', active);
+    });
   });
 });
