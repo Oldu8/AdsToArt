@@ -44,6 +44,10 @@ python3 -m http.server 8765
 
 Открыть http://localhost:8765/test/harness.html (параметры: `?set=set_cats`, `?enabled=0`, `?whitelist=localhost`).
 
+Попап без расширения: http://localhost:8765/test/popup.html
+(параметры: `?tab=https://news.example.com/a`, `?whitelist=example.com,reddit.com`, `?enabled=0`, `?set=set_cats`;
+записи в storage видны в консоли).
+
 ## 6. Отладка
 
 ```

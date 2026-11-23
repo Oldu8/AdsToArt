@@ -11,7 +11,6 @@ module.exports = (env, argv) => {
       'content.bundle': './src/content.js',
       background: './src/background.js',
       'popup/popup': './src/popup/popup.js',
-      'popup/popupWhitelist': './src/popup/popupWhitelist.js',
     },
     output: {
       filename: '[name].js',
@@ -38,7 +37,10 @@ module.exports = (env, argv) => {
         patterns: [
           { from: 'src/popup/index.css', to: 'popup/index.css' },
           { from: 'src/popup/popup.html', to: 'popup/popup.html' },
-          { from: 'src/fonts', to: 'fonts' },
+          {
+            from: 'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2',
+            to: 'popup/fonts/archivo-latin-wdth-normal.woff2',
+          },
           { from: 'src/dnr_rules.json', to: 'dnr_rules.json' },
         ],
       }),

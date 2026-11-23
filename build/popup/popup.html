@@ -7,176 +7,78 @@
     <link rel="stylesheet" href="./index.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="header">
-        <div class="info-icon">
-          <img src="../../icons/info-icon.svg" alt="Info Icon" />
-          <div class="tooltip">
-            <span>Hey, folks!</span>
-            <br />
-            AdsToArt is the simple extension that swaps ads with images from
-            sets.
-            <br /><br />
-            All you need is enable extension and select the image set.
-            <br />
-            <br />
-            Enjoy your time in internet!
-            <div style="padding-top: 8px">
-              P.S. Extension in beta. You can face some bugs and glitches. Sorry
-              for that, but if you want to improve it, please leave a feedback.
-            </div>
-          </div>
-        </div>
-        <h2>AdsToArt</h2>
-        <div class="logo-wrapper">
-          <img src="../../icons/icon128.png" alt="AdsToArt Logo" />
-        </div>
-      </div>
-      <div id="tab-header">
-        <button id="select-set-tab" class="tab active tabButton">
-          Select Set
+    <main class="shell">
+      <header class="topbar">
+        <img class="logo" src="../../icons/icon48.png" alt="" width="24" height="24" />
+        <h1 class="wordmark">AdsToArt</h1>
+        <button class="icon-btn" id="about-btn" type="button" aria-expanded="false" aria-controls="about" aria-label="About AdsToArt">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" /><path d="M10 9v5M10 6.2v.1" /></svg>
         </button>
-        <button id="whitelist-tab" class="tab tabButton">Whitelist</button>
+      </header>
+
+      <div class="about" id="about" hidden>
+        <p>AdsToArt swaps ads for art from the set you pick. Changes reach open tabs right away.</p>
+        <p class="muted">Beta. If a site looks broken, pause it in Sites and send feedback.</p>
       </div>
-      <div id="content">
-        <div id="select-set-screen" class="screen active">
-          <div class="toggle-container">
-            <span class="toggle-label">Replace ads with art?</span>
-            <label class="switch">
-              <input type="checkbox" id="toggle" />
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="set-container">
-            <label class="set-title">Select the image set:</label>
-            <div class="image-set-options">
-              <label class="image-option">
-                <input
-                  type="radio"
-                  name="image-set"
-                  value="set_space"
-                  checked
-                />
-                <img
-                  src="../../images/set_space/thumbnail.webp"
-                  alt="Space Set"
-                />
-                <span>Space and Astronomy</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_cats" />
-                <img src="../../images/set_cats/thumbnail.webp" alt="Cats Set" />
-                <span>Funny cats</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_flower" />
-                <img
-                  src="../../images/set_flower/thumbnail.webp"
-                  alt="Flowers Set"
-                />
-                <span>Dark and Flowers</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_pixel" />
-                <img
-                  src="../../images/set_pixel/thumbnail.webp"
-                  alt="Pixel Art Set"
-                />
-                <span>Pixel Art</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_painting" />
-                <img
-                  src="../../images/set_painting/thumbnail.webp"
-                  alt="Painting Art Set"
-                />
-                <span>Famous Paintings</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_movies" />
-                <img
-                  src="../../images/set_movies/thumbnail.webp"
-                  alt="Movies Set"
-                />
-                <span>Movie Posters</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_animals" />
-                <img
-                  src="../../images/set_animals/thumbnail.webp"
-                  alt="Animals Set"
-                />
-                <span>Animals portraits</span>
-              </label>
-              <label class="image-option">
-                <input type="radio" name="image-set" value="set_city" />
-                <img
-                  src="../../images/set_city/thumbnail.webp"
-                  alt="Night City Set"
-                />
-                <span>Night City</span>
-              </label>
+
+      <section class="viewport" aria-live="polite">
+        <div class="bezel">
+          <div class="screen">
+            <img id="preview" alt="" />
+            <div class="glass" aria-hidden="true"></div>
+            <div class="readout">
+              <span class="led" id="status-led" aria-hidden="true"></span>
+              <span id="status-text">Starting…</span>
             </div>
+            <div class="set-name" id="preview-name"></div>
           </div>
         </div>
-        <div id="whitelist-screen" class="screen">
-          <div class="toggle-container">
-            <span class="toggle-label">Disable extension for some tab?</span>
-          </div>
-          <div class="whitelist-content">
-            <div id="add-whitelist">
-              <button id="add-current-tab" class="whitelist-add-btn">
-                Add Current Tab
-              </button>
-              <button id="add-manually" class="whitelist-add-btn">
-                Add Manually
-              </button>
-              <div
-                class="manual-input-container"
-                id="manual-input-container"
-                style="display: none"
-              >
-                <input
-                  type="text"
-                  id="manual-input"
-                  placeholder="Enter website domain"
-                />
-                <button id="submit-button" class="input-button submit-button">
-                  <image src="../../icons/submit.svg" alt="Submit" />
-                </button>
-                <button
-                  id="clear-button"
-                  class="input-button clear-button"
-                  style="padding: 0"
-                >
-                  <image
-                    src="../../icons/cross.svg"
-                    alt="Clear"
-                    style="width: 20px; height: 20px"
-                  />
-                </button>
-              </div>
-            </div>
-            <div class="whitelist-block">
-              <p>List of your whitelisted websites:</p>
-              <div id="whitelist-list">
-                <!-- List of whitelisted websites will appear here -->
-              </div>
-            </div>
-          </div>
-        </div>
+      </section>
+
+      <div class="master">
+        <label class="switch" for="toggle">
+          <span class="switch-text">
+            <span class="switch-title">Replace ads with art</span>
+            <span class="switch-sub" id="switch-sub">On for every site except paused ones</span>
+          </span>
+          <input type="checkbox" id="toggle" role="switch" />
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>
+        </label>
       </div>
-      <div class="footer">
-        <div class="donation-block">
-          <p class="donation-title">Support developers:</p>
-          <div class="donation-item">
-            <a href="https://donatello.to/oldu8" target="_blank"> Donatello </a>
-            <span class="donation-notice"> for UAH, USDT, EUR </span>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" id="tab-sets" aria-controls="panel-sets" aria-selected="true">Art sets</button>
+        <button class="tab" role="tab" id="tab-sites" aria-controls="panel-sites" aria-selected="false" tabindex="-1">Paused sites</button>
+        <span class="tab-thumb" aria-hidden="true"></span>
+      </nav>
+
+      <section class="panel" id="panel-sets" role="tabpanel" aria-labelledby="tab-sets">
+        <div class="cartridges" id="sets" role="radiogroup" aria-label="Art set"></div>
+      </section>
+
+      <section class="panel" id="panel-sites" role="tabpanel" aria-labelledby="tab-sites" hidden>
+        <div class="this-site" id="this-site">
+          <div>
+            <div class="site-domain" id="site-domain">This page</div>
+            <div class="muted" id="site-note">Ads here are replaced with art</div>
           </div>
+          <button class="btn" id="site-action" type="button">Pause here</button>
         </div>
-      </div>
-      <script type="module" src="popup.js"></script>
-      <script type="module" src="popupWhitelist.js"></script>
-    </div>
+
+        <form class="add-site" id="add-form" novalidate>
+          <input id="manual-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Add a site, e.g. example.com" aria-label="Site to pause" />
+          <button class="btn btn-quiet" type="submit">Add</button>
+        </form>
+
+        <ul class="site-list" id="whitelist-list"></ul>
+        <p class="empty muted" id="whitelist-empty">No paused sites. Art shows up everywhere.</p>
+      </section>
+
+      <footer class="footer">
+        <span class="muted">Enjoying the art?</span>
+        <a href="https://donatello.to/oldu8" target="_blank" rel="noopener">Support on Donatello</a>
+      </footer>
+    </main>
+    <script type="module" src="popup.js"></script>
   </body>
 </html>

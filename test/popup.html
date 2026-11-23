@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AdsToArt popup harness</title>
+    <!--
+      Renders build/popup/popup.html with a fake chrome API.
+      http://localhost:8765/test/popup.html?tab=https://news.example.com/a&enabled=1
+    -->
+    <style>
+      body { margin: 0; padding: 24px; background: #9aa3ab; font: 13px system-ui; }
+      iframe { border: 0; width: 372px; height: 600px; display: block; }
+    </style>
+  </head>
+  <body>
+    <iframe id="popup" title="Popup"></iframe>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const stub = `
+        (() => {
+          const stores = {
+            sync: { enabled: ${params.get('enabled') !== '0'}, selectedSet: ${JSON.stringify(params.get('set') || 'set_space')} },
+            local: { whitelist: ${JSON.stringify((params.get('whitelist') || '').split(',').filter(Boolean))} },
+          };
+          const area = (n) => ({
+            get: async (keys) => Object.fromEntries([].concat(keys).filter((k) => k in stores[n]).map((k) => [k, stores[n][k]])),
+            set: async (v) => { Object.assign(stores[n], v); console.log('[storage.' + n + ']', JSON.stringify(v)); },
+          });
+          window.chrome = {
+            storage: { sync: area('sync'), local: area('local') },
+            tabs: { query: async () => [{ url: ${JSON.stringify(params.get('tab') || 'https://www.theguardian.com/world')} }] },
+          };
+        })();`;
+      fetch('/build/popup/popup.html')
+        .then((r) => r.text())
+        .then((html) => {
+          html = html.replace('<head>', `<head><base href="/build/popup/"><script>${stub}<\/script>`);
+          const doc = document.getElementById('popup').contentDocument;
+          doc.open();
+          doc.write(html);
+          doc.close();
+        });
+    </script>
+  </body>
+</html>

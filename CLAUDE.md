@@ -24,10 +24,8 @@ src/
     defaultWhiteList.js          # Hard-coded domains always excluded
   popup/
     popup.html                   # Extension popup UI
-    popup.js                     # Toggle + set selection → chrome.storage.sync
-    popupWhitelist.js            # Whitelist CRUD UI → chrome.storage.local
-    index.css                    # Popup styles (Lora font, flexbox, #007acc palette)
-  fonts/                         # Lora variable font files
+    popup.js                     # Status, switch, sets, paused sites
+    index.css                    # Popup styles (white plastic / aluminium, Archivo)
 
 assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
 images/                          # GENERATED WebP sets + manifest.json (npm run images)
@@ -122,18 +120,23 @@ larger → `fill` (whole image over a blurred copy, never empty bars).
 File names don't matter any more — sizes come from the manifest.
 
 New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
-add a radio in popup.html, add `images/set_<name>/*` to `web_accessible_resources`.
+add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.
 
 ---
 
 ## Popup UI
 
-Two tabs managed entirely in memory with class toggling — no routing library.
+[src/popup/](src/popup/) — one bundled module `popup.js` (imports `defaultWhiteList.js`), `popup.html`, `index.css`.
+Design: white molded plastic + brushed-aluminium trim, one cyan LED accent (amber = paused).
+Font: Archivo variable (wdth 62–125%), copied from `@fontsource-variable/archivo` into `build/popup/fonts/`.
+Chrome caps popups at 800×600 — keep total height under ~580px (now ~554).
 
-- **Select Set tab**: `popup.js` reads/writes `chrome.storage.sync` for `enabled` (bool) and `selectedSet` (string).
-- **Whitelist tab**: `popupWhitelist.js` reads/writes `chrome.storage.local` for `whitelist` (string array of domains).
+- **Viewport** (top screen): selected set preview + live status for the current tab (active / paused / off).
+- **Switch**: `storage.sync.enabled`. **Art sets**: radiogroup, list of sets in `SETS` in popup.js.
+- **Paused sites**: pause/resume the current tab's domain, add manually, list with Resume → `storage.local.whitelist`.
 
-Settings changes take effect on the **next page load** — the content script reads storage only once at injection time.
+All settings apply to open tabs immediately (content script listens to `storage.onChanged`).
+Preview without the extension: `test/popup.html` (see HOW_TO_TEST.md).
 
 ---
 
@@ -180,7 +183,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 **Add a new image set**:
 1. Create `assets/sets/set_<name>/` (images and/or `masters/`), run `npm run images`.
-2. Add a radio button in [src/popup/popup.html](src/popup/popup.html).
+2. Add it to `SETS` in [src/popup/popup.js](src/popup/popup.js).
 3. Add the folder to `web_accessible_resources` in `manifest.json`.
 
 **Adjust thresholds** (duplicate distance, size caps, min size): constants at the top of [src/content_script/adProcessor.js](src/content_script/adProcessor.js).
