@@ -19,7 +19,7 @@ src/
     adProcessor.js               # Detection pipeline: batching, measuring, dedup, apply
     replaceAd.js                 # Builds the shadow-DOM art frame
     overlayUtils.js              # Modal detection + hide helpers
-    imagePicker.js               # Picks best image + fit mode for a slot (uses images/manifest.json)
+    imagePicker.js               # Picks best image + fit mode for a slot (uses images/catalog.json)
     functions.js                 # URL builder
     defaultWhiteList.js          # Hard-coded domains always excluded
   popup/
@@ -28,7 +28,7 @@ src/
     index.css                    # Popup styles (white plastic / aluminium, Archivo)
 
 assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
-images/                          # GENERATED WebP sets + manifest.json (npm run images)
+images/                          # GENERATED WebP sets + catalog.json (npm run images)
 scripts/build-images.mjs         # Asset pipeline (sharp)
 scripts/package.sh               # Zip for Chrome Web Store (npm run package → dist/)
 test/harness.html                # Runs the bundle with a fake chrome API
@@ -109,7 +109,7 @@ assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated"
         │  npm run images  (scripts/build-images.mjs)
         ▼
 images/<set>/*.webp                shipped, committed
-images/manifest.json               { set: { pixelated, images: [{file,w,h}] } }
+images/catalog.json                { set: { pixelated, images: [{file,w,h}] } }
                                    imported into content.bundle.js at build time
 ```
 
@@ -117,7 +117,7 @@ Runtime ([imagePicker.js](src/content_script/imagePicker.js)) scores every image
 aspect distance (log space) + low-resolution penalty, picks randomly among near-best,
 preferring images used least on the page. Mismatch ≤ 1.3× → `cover` (slight crop);
 larger → `fill` (whole image over a blurred copy, never empty bars).
-File names don't matter any more — sizes come from the manifest.
+File names don't matter any more — sizes come from catalog.json. (Never name any file manifest.json inside the package — the Web Store rejects it.)
 
 New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
 add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.

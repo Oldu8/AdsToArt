@@ -7,7 +7,7 @@
 //
 // Output (committed, loaded by the extension):
 //   images/<set>/<name>.webp
-//   images/manifest.json  { "<set>": { pixelated, images: [{ file, w, h }] } }
+//   images/catalog.json   { "<set>": { pixelated, images: [{ file, w, h }] } }
 //
 // Optional assets/sets/<set>/set.json:
 //   { "webp": { ...sharp webp options }, "pixelated": true }
@@ -125,7 +125,7 @@ async function main() {
     .map((d) => d.name)
     .sort();
 
-  const manifestPath = path.join(OUT, 'manifest.json');
+  const manifestPath = path.join(OUT, 'catalog.json');
   let manifest = {};
   try {
     manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));

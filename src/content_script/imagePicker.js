@@ -1,4 +1,5 @@
-import manifest from '../../images/manifest.json';
+// Not named manifest.json: the Web Store rejects packages with two manifests.
+import manifest from '../../images/catalog.json';
 
 const DEFAULT_SET = 'set_space';
 // Up to this aspect mismatch the image is cropped to fill the slot
