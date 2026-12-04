@@ -1,89 +1,96 @@
-import { inlineAdSelectors, overlayAdSelectors } from './content_script/adSelectors.js';
-import { replaceAd } from './content_script/replaceAd.js';
-import { hideAd, isModalOrPopup } from './content_script/overlayUtils.js';
 import {
-  replaceAdsInShadowDOM,
-  findAndReplaceAds,
-} from './content_script/functions.js';
-import { WHITELIST } from './content_script/defaultWhiteList.js';
+  inlineAdSelectors,
+  overlayAdSelectors,
+} from './content_script/adSelectors.js';
+import { createAdProcessor } from './content_script/adProcessor.js';
+import { HIDDEN_ATTR } from './content_script/overlayUtils.js';
+import {
+  WHITELIST,
+  isHostWhitelisted,
+} from './content_script/defaultWhiteList.js';
 
-const inlineSelector = inlineAdSelectors.join(', ');
-const overlaySelector = overlayAdSelectors.join(', ');
+const DEFAULT_SET = 'set_space';
+const inlineSelector = inlineAdSelectors.join(',');
+const overlaySelector = overlayAdSelectors.join(',');
 
-function processNode(node, setName) {
-  if (node.dataset.aaProcessed) return;
-  node.dataset.aaProcessed = 'true';
+let processor = null;
+let earlyStyle = null;
 
-  if (overlayAdSelectors.some((sel) => node.matches(sel)) || isModalOrPopup(node)) {
-    hideAd(node);
+// Injected at document_start, before the page paints: overlay ads never
+// flash, inline ads stay invisible (but keep their size, so we can measure
+// the slot) until they are replaced.
+function injectStyle() {
+  if (earlyStyle) return;
+  earlyStyle = document.createElement('style');
+  earlyStyle.textContent = [
+    `[${HIDDEN_ATTR}]{display:none!important}`,
+    `${overlaySelector}{display:none!important}`,
+    `${inlineSelector}{visibility:hidden!important}`,
+  ].join('\n');
+  (document.head || document.documentElement).appendChild(earlyStyle);
+}
+
+function removeStyle() {
+  earlyStyle?.remove();
+  earlyStyle = null;
+}
+
+function onDomReady(callback) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', callback, { once: true });
   } else {
-    replaceAd(node, setName);
+    callback();
   }
 }
 
-async function isWhitelisted(url) {
-  const defaultWhitelist = WHITELIST.some((domain) => url.includes(domain));
-  if (defaultWhitelist) return true;
-
-  const result = await new Promise((resolve) => {
-    chrome.storage.local.get(['whitelist'], (data) => {
-      const whitelist = data.whitelist || [];
-      resolve(whitelist.some((domain) => url.includes(domain)));
-    });
+function enable(setName) {
+  injectStyle();
+  if (!processor) {
+    processor = createAdProcessor({ inlineSelector, overlaySelector, setName });
+  } else {
+    processor.setSet(setName);
+  }
+  // Measuring before CSS is parsed gives wrong slot sizes: wait for the DOM.
+  onDomReady(() => {
+    processor.start();
+    // Late slots (lazy ads, layout that settled after images loaded).
+    window.addEventListener('load', () => processor?.rescan(), { once: true });
   });
-
-  return result;
 }
 
-function observeAds(setName) {
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach(({ type, addedNodes }) => {
-      if (type !== 'childList') return;
-      addedNodes.forEach((node) => {
-        if (node.nodeType !== 1) return;
-
-        if (node.matches(inlineSelector) || node.matches(overlaySelector)) {
-          processNode(node, setName);
-          return;
-        }
-
-        if (node.shadowRoot) {
-          replaceAdsInShadowDOM(node.shadowRoot, setName);
-          return;
-        }
-
-        node.querySelectorAll(inlineSelector).forEach((el) => replaceAd(el, setName));
-        node.querySelectorAll(overlaySelector).forEach((el) => hideAd(el));
-      });
-    });
-  });
-
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-
-  findAndReplaceAds(setName);
-  document.querySelectorAll(overlaySelector).forEach((el) => hideAd(el));
-
-  // Retry after layout settles — catches elements that had no dimensions
-  // at initial scan time (ad script blocked, lazy rendering, etc.)
-  setTimeout(() => {
-    findAndReplaceAds(setName);
-    document.querySelectorAll(overlaySelector).forEach((el) => hideAd(el));
-  }, 1500);
+function disable() {
+  processor?.stop();
+  removeStyle();
 }
 
-chrome.storage.sync.get(['enabled', 'selectedSet'], async (result) => {
-  const currentURL = window?.location?.hostname;
-  const whitelisted = await isWhitelisted(currentURL);
+async function readSettings() {
+  const [sync, local] = await Promise.all([
+    chrome.storage.sync.get(['enabled', 'selectedSet']),
+    chrome.storage.local.get(['whitelist']),
+  ]);
+  const whitelist = [...WHITELIST, ...(local.whitelist || [])];
+  return {
+    enabled: sync.enabled ?? true,
+    setName: sync.selectedSet || DEFAULT_SET,
+    whitelisted: isHostWhitelisted(location.hostname, whitelist),
+  };
+}
 
-  if (whitelisted) return;
+async function applySettings() {
+  const { enabled, setName, whitelisted } = await readSettings();
+  if (enabled && !whitelisted) enable(setName);
+  else disable();
+}
 
-  const isEnabled = result.enabled ?? true;
-  const selectedSet = result.selectedSet ?? 'set_space';
-
-  if (isEnabled) {
-    observeAds(selectedSet);
+// Settings take effect live: switching the set swaps images in place,
+// turning off or whitelisting stops further replacements.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.selectedSet && processor) {
+    processor.setSet(changes.selectedSet.newValue || DEFAULT_SET);
+  }
+  if ((area === 'sync' && changes.enabled) || (area === 'local' && changes.whitelist)) {
+    applySettings().catch(() => {});
   }
 });
+
+applySettings().catch(() => {});

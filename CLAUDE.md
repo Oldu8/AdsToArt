@@ -16,25 +16,26 @@ src/
   background.js                  # Service worker (minimal; logs install event)
   content_script/
     adSelectors.js               # ~60 CSS selectors for detecting ad elements
-    replaceAd.js                 # Core replacement algorithm (dedup, sizing, DOM swap)
-    getImageName.js              # Maps ad dimensions → image variant name
-    functions.js                 # Small helpers: shadow DOM search, URL builder, random picker
+    adProcessor.js               # Detection pipeline: batching, measuring, dedup, apply
+    replaceAd.js                 # Builds the shadow-DOM art frame
+    overlayUtils.js              # Modal detection + hide helpers
+    imagePicker.js               # Picks best image + fit mode for a slot (uses images/catalog.json)
+    functions.js                 # URL builder
     defaultWhiteList.js          # Hard-coded domains always excluded
   popup/
     popup.html                   # Extension popup UI
-    popup.js                     # Toggle + set selection → chrome.storage.sync
-    popupWhitelist.js            # Whitelist CRUD UI → chrome.storage.local
-    index.css                    # Popup styles (Lora font, flexbox, #007acc palette)
-  fonts/                         # Lora variable font files
+    popup.js                     # Status, switch, sets, paused sites
+    index.css                    # Popup styles (white plastic / aluminium, Archivo)
 
-images/
-  set_animals/ set_cats/ set_city/ set_flower/
-  set_movies/ set_painting/ set_pixel/ set_space/
-                                 # Each set contains files named like ratio_4_3_v2.png
+assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
+images/                          # GENERATED WebP sets + catalog.json (npm run images)
+scripts/build-images.mjs         # Asset pipeline (sharp)
+scripts/package.sh               # Zip for Chrome Web Store (npm run package → dist/)
+test/harness.html                # Runs the bundle with a fake chrome API
 
 build/                           # Webpack output — DO NOT edit directly
-manifest.json                    # Extension manifest (v3) — version 1.1.3
-package.json                     # npm scripts and devDeps — version 1.1.6 (mismatch; harmless)
+manifest.json                    # Extension manifest (v3)
+package.json                     # npm scripts and devDeps (keep version in sync with manifest)
 webpack.config.js                # Bundles src/content.js → build/content.bundle.js
 ```
 
@@ -44,65 +45,43 @@ webpack.config.js                # Bundles src/content.js → build/content.bund
 
 ```
 manifest.json
-  └─ content_scripts: matches <all_urls>
-       └─ loads build/content.bundle.js on every page
+  └─ content_scripts: <all_urls>, run_at: document_start
+       └─ build/content.bundle.js
 
 src/content.js (entry)
-  1. chrome.storage.sync.get(['enabled', 'selectedSet'])
-  2. isWhitelisted(hostname)
-       ├─ check defaultWhiteList (docs.google.com, ads.google.com, …)
-       └─ check chrome.storage.local['whitelist']
-  3. If enabled AND not whitelisted:
-       a. findAndReplaceAds(selectedSet)      ← immediate DOM scan
-       b. new MutationObserver(...)           ← watch for dynamically added ads
+  1. read storage.sync {enabled, selectedSet} + storage.local {whitelist}
+  2. isHostWhitelisted(hostname)  — exact domain or subdomain match
+  3. enabled && !whitelisted:
+       a. inject <style> immediately: overlay selectors → display:none,
+          inline selectors → visibility:hidden (no ad flash, size kept)
+       b. on DOMContentLoaded → processor.start(); rescan on window load
+  4. storage.onChanged: set switch swaps images live; toggle/whitelist apply live
+
+src/background.js (bundled)
+  - enables/disables the static DNR ruleset with `enabled`
+  - dynamic rule id 1: allowAllRequests for default + user whitelist domains
 ```
 
-The MutationObserver fires on `childList` changes to `document.body`. For each added node it checks whether the node itself matches an ad selector, then recursively searches any `shadowRoot`, then queries descendants.
+## Core Algorithm: `createAdProcessor` ([src/content_script/adProcessor.js](src/content_script/adProcessor.js))
 
----
+- **MutationObserver** only queues added nodes; work runs batched in `requestIdleCallback`.
+  >200 queued subtrees → one full-document scan instead.
+- **Outermost match**: nested matches (div-gpt-ad > iframe) are one slot.
+- **Read phase then write phase** — all measuring first, all DOM writes after (no layout thrash).
+- Per candidate (`seen` WeakSet → processed once):
+  - overlay selector or fixed modal (>40% viewport, z>100) → hide (+ backdrops)
+  - hidden by site (`display:none`) → ResizeObserver, processed when it gets a box
+  - size: rect, width 0 → container width; height 0 → 250 (DNR-blocked slot); caps 970×600
+  - < 40×20 → hide (tracking pixel); centre within 50px of another frame → hide (duplicate)
+  - else → `createArtFrame` inserted **before** the ad; ad stays in DOM with `data-aa-hidden`
+- **Frame** ([replaceAd.js](src/content_script/replaceAd.js)): `<adstoart-frame data-aa-replaced>` with closed
+  shadow root (img + close button), so page CSS can't touch it; clicks never reach ad links.
+- **Image choice**: see Image Sets below.
 
-## Core Algorithm: `replaceAd(adElement, setName)`
+### Testing without loading the extension
 
-Located in [src/content_script/replaceAd.js](src/content_script/replaceAd.js).
-
-### 1. Deduplication (skip if any check fails)
-
-| Check | Function | What it does |
-|---|---|---|
-| Sibling | `isSiblingAlreadyReplaced(node)` | Any direct sibling has `data-replaced` attribute |
-| Parent | `isParentAlreadyReplaced(node, depth=3)` | Ancestor within 3 levels already replaced |
-| Proximity | `isNodeTooClose(node, 50px)` | Center coords within 50 × 50 px of any prior replacement |
-
-### 2. Dimension clamping
-
-```js
-adWidth  = Math.min(ad.offsetWidth,   970)
-adHeight = Math.min(ad.offsetHeight,  600)
-```
-
-If the parent is too narrow (`parentWidth < adWidth / 2`) or `adWidth === 0`, insert an invisible 0×0 placeholder and bail.
-
-### 3. Image selection
-
-```
-getImageName(adWidth, adHeight)
-  → getRatio(w, h)           // exact match on common IAB sizes first,
-                             // then ±5% ratio tolerance
-  → getRandomImageName(ratio, 4)   // picks v1–v4 at random
-  → returns e.g. "ratio_4_3_v2"
-
-chrome.runtime.getURL(`images/${setName}/ratio_4_3_v2.png`)
-```
-
-Ratio categories: `ratio_1_1`, `ratio_4_3`, `ratio_6_5`, `ratio_1_3`, `ratio_2_1`, `ratio_10_1`, `ratio_8_1`, `default`.
-
-### 4. DOM replacement
-
-1. Create `<img>` with `object-fit: contain`.
-2. Wrap in a `<div>` (`position: relative`, `margin: 0 auto`, `data-replaced="true"`).
-3. Add a close `<button>` (absolute top-right) that hides the parent.
-4. `ad.remove()` + `parent.appendChild(wrapper)`.
-5. Push `{ node: wrapper, rect: getBoundingClientRect() }` to `replacedNodes[]` for future proximity checks.
+`test/harness.html` runs the built bundle with a fake `chrome` API and covers the main cases
+(see HOW_TO_TEST.md).
 
 ---
 
@@ -119,33 +98,45 @@ Add new selectors to this array — the rest of the pipeline picks them up autom
 
 ---
 
-## Image Sets
-
-Each set lives in `images/set_<name>/` and must contain images named by ratio + variant:
+## Image Sets (asset pipeline)
 
 ```
-ratio_1_1_v1.png … ratio_1_1_v4.png
-ratio_4_3_v1.png … ratio_4_3_v4.png
-ratio_6_5_v1.png … ratio_6_5_v4.png
-ratio_1_3_v1.png … ratio_1_3_v4.png
-ratio_2_1_v1.png … ratio_2_1_v4.png
-ratio_10_1_v1.png … ratio_10_1_v4.png
-ratio_8_1_v1.png … ratio_8_1_v4.png
-default_v1.png … default_v4.png
+assets/sets/<set>/*.png            ready-made images (sources, not shipped)
+assets/sets/<set>/masters/*.jpg    optional large originals → cut into 13 slot
+                                   shapes (970x90 … 120x600) at up to 2x with
+                                   saliency crop (sharp attention strategy)
+assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true }
+        │  npm run images  (scripts/build-images.mjs)
+        ▼
+images/<set>/*.webp                shipped, committed
+images/catalog.json                { set: { pixelated, images: [{file,w,h}] } }
+                                   imported into content.bundle.js at build time
 ```
 
-`manifest.json` must list the set folder under `web_accessible_resources` for `chrome.runtime.getURL` to work.
+Runtime ([imagePicker.js](src/content_script/imagePicker.js)) scores every image of the set by
+aspect distance (log space) + low-resolution penalty, picks randomly among near-best,
+preferring images used least on the page. Mismatch ≤ 1.3× → `cover` (slight crop);
+larger → `fill` (whole image over a blurred copy, never empty bars).
+File names don't matter any more — sizes come from catalog.json. (Never name any file manifest.json inside the package — the Web Store rejects it.)
+
+New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
+add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.
 
 ---
 
 ## Popup UI
 
-Two tabs managed entirely in memory with class toggling — no routing library.
+[src/popup/](src/popup/) — one bundled module `popup.js` (imports `defaultWhiteList.js`), `popup.html`, `index.css`.
+Design: white molded plastic + brushed-aluminium trim, one cyan LED accent (amber = paused).
+Font: Archivo variable (wdth 62–125%), copied from `@fontsource-variable/archivo` into `build/popup/fonts/`.
+Chrome caps popups at 800×600 — keep total height under ~580px (now ~554).
 
-- **Select Set tab**: `popup.js` reads/writes `chrome.storage.sync` for `enabled` (bool) and `selectedSet` (string).
-- **Whitelist tab**: `popupWhitelist.js` reads/writes `chrome.storage.local` for `whitelist` (string array of domains).
+- **Viewport** (top screen): selected set preview + live status for the current tab (active / paused / off).
+- **Switch**: `storage.sync.enabled`. **Art sets**: radiogroup, list of sets in `SETS` in popup.js.
+- **Paused sites**: pause/resume the current tab's domain, add manually, list with Resume → `storage.local.whitelist`.
 
-Settings changes take effect on the **next page load** — the content script reads storage only once at injection time.
+All settings apply to open tabs immediately (content script listens to `storage.onChanged`).
+Preview without the extension: `test/popup.html` (see HOW_TO_TEST.md).
 
 ---
 
@@ -154,21 +145,23 @@ Settings changes take effect on the **next page load** — the content script re
 ```bash
 npm run build         # development build (source maps)
 npm run build:prod    # production build (minified)
+npm run images        # regenerate images/ from assets/sets/
+npm run package       # prod build + dist/adstoart-<version>.zip for the Web Store
 npm run release:patch # bumps patch version + prod build
 ```
 
-Webpack entry: `src/content.js` → `build/content.bundle.js`.  
-Popup files, background.js, and CSS are copied verbatim by `CopyWebpackPlugin`.
+Webpack entries: content, background and both popup scripts are bundled (they share `defaultWhiteList.js`).  
+popup.html, CSS, fonts and dnr_rules.json are copied by `CopyWebpackPlugin`.
 
-Load unpacked from the `build/` directory in `chrome://extensions`.
+Load unpacked from the **repo root** in `chrome://extensions` (manifest points into `build/`).
 
 ---
 
 ## Key Invariants to Preserve
 
-1. **`replacedNodes` array** in `replaceAd.js` is module-level state. The proximity dedup depends on it being accurate. Don't clear or reset it between observer callbacks.
-2. **`data-replaced="true"`** on the wrapper div is the sentinel for sibling/parent checks. Keep this attribute consistent.
-3. **Image file naming** must follow `<ratio>_v<1-4>.png` exactly — `getImageName.js` generates names; the files must match.
+1. **Selectors must be specific** — every inline selector is also hidden by CSS at document_start.
+2. **`data-aa-replaced`** marks our frames (observer ignores them); **`data-aa-hidden`** marks hidden ads (CSS keeps them hidden).
+3. **Never edit `images/` by hand** — it's generated from `assets/sets/` by `npm run images`.
 4. **`web_accessible_resources`** in `manifest.json` must include every image folder — otherwise `chrome.runtime.getURL` returns a blocked URL.
 5. **`chrome.storage.sync`** is for settings; **`chrome.storage.local`** is for the whitelist. Don't cross these.
 
@@ -178,9 +171,8 @@ Load unpacked from the `build/` directory in `chrome://extensions`.
 
 | Issue | Location | Notes |
 |---|---|---|
-| Version mismatch | `manifest.json` (1.1.3) vs `package.json` (1.1.6) | Cosmetic; fix by bumping manifest to match |
-| Whitelist regex may misparse some URLs | `popupWhitelist.js:61` | Uses regex instead of `URL` constructor; edge cases with ports, IP addresses |
-| Settings require page reload | `content.js:58` | By design; document for users |
+| Built-in sets are 1x and only 7 ratios | `assets/sets/` | Add masters/ per set for full 2x coverage of all slot shapes |
+| Turning the extension off doesn't restore already-replaced ads | `content.js` | Needs a page reload |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
 ---
@@ -190,12 +182,8 @@ Load unpacked from the `build/` directory in `chrome://extensions`.
 **Add a new ad selector**: append to the array in [src/content_script/adSelectors.js](src/content_script/adSelectors.js).
 
 **Add a new image set**:
-1. Create `images/set_<name>/` with all ratio/variant files.
-2. Add a radio button in [src/popup/popup.html](src/popup/popup.html).
+1. Create `assets/sets/set_<name>/` (images and/or `masters/`), run `npm run images`.
+2. Add it to `SETS` in [src/popup/popup.js](src/popup/popup.js).
 3. Add the folder to `web_accessible_resources` in `manifest.json`.
 
-**Adjust proximity threshold**: change `maxDistance` default in `isNodeTooClose` ([src/content_script/replaceAd.js:20](src/content_script/replaceAd.js)).
-
-**Adjust dimension caps**: `970` and `600` constants near line 85 of [src/content_script/replaceAd.js](src/content_script/replaceAd.js).
-
-**Adjust ratio tolerance**: `±5%` tolerance in `getRatio` ([src/content_script/getImageName.js:3](src/content_script/getImageName.js)).
+**Adjust thresholds** (duplicate distance, size caps, min size): constants at the top of [src/content_script/adProcessor.js](src/content_script/adProcessor.js).

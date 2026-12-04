@@ -1,54 +1,277 @@
-// Get the toggle and set select elements
-const toggle = document.getElementById('toggle');
-const setSelect = document.getElementById('set-select');
-const imageOptions = document.querySelectorAll('input[name="image-set"]');
+import {
+  WHITELIST,
+  isHostWhitelisted,
+  normalizeDomain,
+} from '../content_script/defaultWhiteList.js';
 
-// Save the enabled state when the toggle is changed
-toggle.addEventListener('change', () => {
-  chrome.storage.sync.set({ enabled: toggle.checked });
-});
+const DEFAULT_SET = 'set_space';
+const SETS = [
+  { id: 'set_space', name: 'Space' },
+  { id: 'set_cats', name: 'Cats' },
+  { id: 'set_flower', name: 'Dark flowers' },
+  { id: 'set_pixel', name: 'Pixel art' },
+  { id: 'set_painting', name: 'Paintings' },
+  { id: 'set_movies', name: 'Movies' },
+  { id: 'set_animals', name: 'Animals' },
+  { id: 'set_city', name: 'Night city' },
+];
 
-imageOptions.forEach((option) => {
-  option.addEventListener('change', () => {
-    chrome.storage.sync.set({ selectedSet: option.value });
-  });
-});
+const $ = (id) => document.getElementById(id);
+const imageUrl = (setId, file) => `../../images/${setId}/${file}`;
 
-// Load settings from storage
-chrome.storage.sync.get(['enabled', 'selectedSet'], (result) => {
-  toggle.checked = result.enabled ?? true; // Default to enabled
+const state = {
+  enabled: true,
+  setId: DEFAULT_SET,
+  whitelist: [],
+  tabDomain: '',
+};
 
-  const selectedSet = result.selectedSet ?? 'set_green'; // Default to green set
-  const selectedOption = document.querySelector(
-    `input[value="${selectedSet}"]`
+// ---------- rendering ----------
+
+function renderSets() {
+  const container = $('sets');
+  container.replaceChildren(
+    ...SETS.map((set) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cartridge';
+      button.setAttribute('role', 'radio');
+      button.dataset.set = set.id;
+      const img = document.createElement('img');
+      img.src = imageUrl(set.id, 'thumbnail.webp');
+      img.alt = '';
+      const label = document.createElement('span');
+      label.textContent = set.name;
+      button.append(img, label);
+      button.addEventListener('click', () => selectSet(set.id));
+      return button;
+    })
   );
-  if (selectedOption) {
-    selectedOption.checked = true;
+}
+
+function renderSelection(animate) {
+  const set = SETS.find((s) => s.id === state.setId) || SETS[0];
+  document.querySelectorAll('.cartridge').forEach((el) => {
+    const checked = el.dataset.set === set.id;
+    el.setAttribute('aria-checked', String(checked));
+    el.tabIndex = checked ? 0 : -1;
+  });
+  const preview = $('preview');
+  const viewport = document.querySelector('.viewport');
+  preview.src = imageUrl(set.id, 'default_v1.webp');
+  $('preview-name').textContent = set.name;
+  if (animate) {
+    viewport.classList.remove('swap');
+    void viewport.offsetWidth; // restart the animation
+    viewport.classList.add('swap');
   }
+}
+
+function isPaused() {
+  return (
+    Boolean(state.tabDomain) &&
+    isHostWhitelisted(state.tabDomain, [...WHITELIST, ...state.whitelist])
+  );
+}
+
+function isBuiltInPause() {
+  return (
+    Boolean(state.tabDomain) && isHostWhitelisted(state.tabDomain, WHITELIST)
+  );
+}
+
+function renderStatus() {
+  const viewport = document.querySelector('.viewport');
+  const paused = isPaused();
+  viewport.classList.toggle('off', !state.enabled);
+  viewport.classList.toggle('paused', state.enabled && paused);
+
+  let text;
+  if (!state.enabled) text = 'Off on all sites';
+  else if (paused) text = `Paused on ${state.tabDomain}`;
+  else if (state.tabDomain) text = `Active on ${state.tabDomain}`;
+  else text = 'Active';
+  $('status-text').textContent = text;
+
+  $('toggle').checked = state.enabled;
+  $('switch-sub').textContent = state.enabled
+    ? 'On for every site except paused ones'
+    : 'Ads stay as they are everywhere';
+
+  // "This page" row in the Sites tab
+  const action = $('site-action');
+  if (!state.tabDomain) {
+    $('site-domain').textContent = 'This page';
+    $('site-note').textContent = 'Browser pages can’t be paused';
+    action.hidden = true;
+  } else {
+    $('site-domain').textContent = state.tabDomain;
+    action.hidden = false;
+    if (isBuiltInPause()) {
+      $('site-note').textContent = 'Always paused: art breaks this site';
+      action.hidden = true;
+    } else if (paused) {
+      $('site-note').textContent = 'Paused. Ads here are left alone';
+      action.textContent = 'Resume';
+    } else {
+      $('site-note').textContent = 'Ads here are replaced with art';
+      action.textContent = 'Pause here';
+    }
+  }
+}
+
+function renderWhitelist() {
+  const list = $('whitelist-list');
+  list.replaceChildren(
+    ...state.whitelist.map((domain) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = domain;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = 'Resume';
+      remove.setAttribute('aria-label', `Resume art on ${domain}`);
+      remove.addEventListener('click', () => removeSite(domain));
+      li.append(name, remove);
+      return li;
+    })
+  );
+  $('whitelist-empty').hidden = state.whitelist.length > 0;
+}
+
+function render() {
+  renderSelection(false);
+  renderStatus();
+  renderWhitelist();
+}
+
+// ---------- actions ----------
+
+function selectSet(setId) {
+  if (setId === state.setId) return;
+  state.setId = setId;
+  renderSelection(true);
+  chrome.storage.sync.set({ selectedSet: setId });
+}
+
+function saveWhitelist(next) {
+  state.whitelist = next;
+  renderWhitelist();
+  renderStatus();
+  chrome.storage.local.set({ whitelist: next });
+}
+
+function addSite(domain) {
+  if (!domain || state.whitelist.includes(domain)) return;
+  saveWhitelist([...state.whitelist, domain]);
+}
+
+function removeSite(domain) {
+  saveWhitelist(state.whitelist.filter((d) => d !== domain));
+}
+
+// Resume removes every user entry that covers this page
+// (e.g. both "example.com" and "news.example.com").
+function toggleThisSite() {
+  if (!state.tabDomain) return;
+  if (isPaused()) {
+    saveWhitelist(
+      state.whitelist.filter((d) => !isHostWhitelisted(state.tabDomain, [d]))
+    );
+  } else {
+    addSite(state.tabDomain);
+  }
+}
+
+// ---------- wiring ----------
+
+$('toggle').addEventListener('change', (event) => {
+  state.enabled = event.target.checked;
+  renderStatus();
+  chrome.storage.sync.set({ enabled: state.enabled });
 });
 
-// Save the toggle state when it's changed
-toggle.addEventListener('change', () => {
-  chrome.storage.sync.set({ enabled: toggle.checked });
+$('site-action').addEventListener('click', toggleThisSite);
+
+$('add-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = $('manual-input');
+  const domain = normalizeDomain(input.value);
+  if (!domain || !domain.includes('.')) {
+    input.setAttribute('aria-invalid', 'true');
+    input.placeholder = 'Enter a domain like example.com';
+    input.value = '';
+    input.focus();
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  input.value = '';
+  addSite(domain);
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  const selectSetTab = document.getElementById('select-set-tab');
-  const whitelistTab = document.getElementById('whitelist-tab');
-  const selectSetScreen = document.getElementById('select-set-screen');
-  const whitelistScreen = document.getElementById('whitelist-screen');
+$('manual-input').addEventListener('input', (event) => {
+  event.target.removeAttribute('aria-invalid');
+});
 
-  selectSetTab.addEventListener('click', () => {
-    selectSetTab.classList.add('active');
-    whitelistTab.classList.remove('active');
-    selectSetScreen.classList.add('active');
-    whitelistScreen.classList.remove('active');
+$('about-btn').addEventListener('click', (event) => {
+  const about = $('about');
+  about.hidden = !about.hidden;
+  event.currentTarget.setAttribute('aria-expanded', String(!about.hidden));
+});
+
+// Tabs with arrow-key support.
+const tabs = [
+  { tab: $('tab-sets'), panel: $('panel-sets'), key: 'sets' },
+  { tab: $('tab-sites'), panel: $('panel-sites'), key: 'sites' },
+];
+
+function activateTab(key) {
+  tabs.forEach(({ tab, panel, key: k }) => {
+    const active = k === key;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    panel.hidden = !active;
   });
+  document.querySelector('.tabs').dataset.active = key;
+}
 
-  whitelistTab.addEventListener('click', () => {
-    whitelistTab.classList.add('active');
-    selectSetTab.classList.remove('active');
-    whitelistScreen.classList.add('active');
-    selectSetScreen.classList.remove('active');
+tabs.forEach(({ tab, key }, index) => {
+  tab.addEventListener('click', () => activateTab(key));
+  tab.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    activateTab(next.key);
+    next.tab.focus();
   });
 });
+
+// Arrow keys move through the set radiogroup.
+$('sets').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowDown: 4, ArrowLeft: -1, ArrowUp: -4 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const index = SETS.findIndex((s) => s.id === state.setId);
+  const next = SETS[(index + step + SETS.length) % SETS.length];
+  selectSet(next.id);
+  document.querySelector(`.cartridge[data-set="${next.id}"]`).focus();
+});
+
+async function init() {
+  renderSets();
+  const [sync, local, tabsList] = await Promise.all([
+    chrome.storage.sync.get(['enabled', 'selectedSet']),
+    chrome.storage.local.get(['whitelist']),
+    chrome.tabs.query({ active: true, currentWindow: true }),
+  ]);
+  state.enabled = sync.enabled ?? true;
+  state.setId = SETS.some((s) => s.id === sync.selectedSet)
+    ? sync.selectedSet
+    : DEFAULT_SET;
+  state.whitelist = local.whitelist || [];
+  const url = tabsList[0]?.url || '';
+  state.tabDomain = /^https?:/.test(url) ? normalizeDomain(url) : '';
+  render();
+}
+
+init();
