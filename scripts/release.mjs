@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Build, zip and submit the extension to the Chrome Web Store.
 //
-//   npm run release            patch bump (1.2.0 → 1.2.1), build, zip, submit for review
+//   npm run release            on an up-to-date master: patch bump (1.2.0 → 1.2.1), build, zip,
+//                              submit for review, commit + tag, push to master
 //   npm run release -- minor   minor bump (1.2.0 → 1.3.0)
 //   npm run release:dry        no bump, build + zip, only checks Web Store auth
 //
@@ -28,9 +29,16 @@ const fail = (msg) => {
 
 if (!existsSync('.env.submit')) fail('.env.submit not found (see the header of scripts/release.mjs)');
 
+const git = (cmd) => execSync(`git ${cmd}`, { encoding: 'utf8' }).trim();
+
 if (!dryRun) {
-  const dirty = execSync('git status --porcelain', { encoding: 'utf8' }).trim();
-  if (dirty) fail('working tree is not clean — commit or stash first');
+  // releases are cut from an up-to-date master only, so the version commit lands there
+  const branch = git('rev-parse --abbrev-ref HEAD');
+  if (branch !== 'master') fail(`release from master only (you are on ${branch}): git checkout master && git pull`);
+  if (git('status --porcelain')) fail('working tree is not clean — commit or stash first');
+  git('fetch -q origin master');
+  if (git('rev-parse HEAD') !== git('rev-parse origin/master'))
+    fail('master differs from origin/master — git pull (or push) first');
 }
 
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -55,13 +63,20 @@ run('npm run package');
 const zip = `dist/adstoart-${version}.zip`;
 if (!existsSync(zip)) fail(`${zip} was not created`);
 
-run(`npx publish-extension --chrome-zip ${zip}${dryRun ? ' --dry-run' : ''}`);
+try {
+  run(`npx publish-extension --chrome-zip ${zip}${dryRun ? ' --dry-run' : ''}`);
+} catch {
+  // nothing was published: undo the version bump
+  if (!dryRun) git('checkout -- manifest.json package.json package-lock.json');
+  fail('Web Store submission failed, version left unchanged');
+}
 
 if (!dryRun) {
   run('git add manifest.json package.json package-lock.json');
   run(`git commit -m "chore(release): v${version}"`);
   run(`git tag v${version}`);
-  console.log(`\n✔ v${version} submitted for review. Push it: git push --follow-tags`);
+  run('git push --follow-tags origin master');
+  console.log(`\n✔ v${version} submitted for review, commit and tag pushed to master`);
 } else {
   console.log(`\n✔ dry run ok: ${zip} built, Web Store credentials accepted`);
 }
