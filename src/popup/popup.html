@@ -9,8 +9,9 @@
   <body>
     <main class="shell">
       <header class="topbar">
-        <img class="logo" src="../../icons/icon48.png" alt="" width="24" height="24" />
+        <img class="logo" src="../../icons/icon48.png" alt="" width="22" height="22" />
         <h1 class="wordmark">AdsToArt</h1>
+        <span class="chip" aria-hidden="true"><span class="led"></span><span id="status-chip">Active</span></span>
         <button class="icon-btn" id="about-btn" type="button" aria-expanded="false" aria-controls="about" aria-label="About AdsToArt">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" /><path d="M10 9v5M10 6.2v.1" /></svg>
         </button>
@@ -21,30 +22,23 @@
         <p class="muted">Beta. If a site looks broken, pause it in Sites and send feedback.</p>
       </div>
 
-      <section class="viewport" aria-live="polite">
-        <div class="bezel">
-          <div class="screen">
-            <img id="preview" alt="" />
-            <div class="glass" aria-hidden="true"></div>
-            <div class="readout">
-              <span class="led" id="status-led" aria-hidden="true"></span>
-              <span id="status-text">Starting…</span>
-            </div>
-            <div class="set-name" id="preview-name"></div>
+      <section class="hero" id="hero">
+        <div class="port" id="port" aria-hidden="true">
+          <div class="port-glass"><img id="preview" alt="" /></div>
+        </div>
+        <div class="side">
+          <div class="lcd" aria-live="polite">
+            <div class="lcd-small" aria-hidden="true">SET <span id="set-num">01</span>/<span id="set-total">08</span></div>
+            <div class="lcd-name" id="preview-name"></div>
+            <div class="lcd-small" id="status-text">Starting…</div>
           </div>
+          <label class="rocker" for="toggle">
+            <span class="rocker-label">Replace ads<br />with art</span>
+            <input type="checkbox" id="toggle" role="switch" aria-label="Replace ads with art" />
+            <span class="rocker-body" aria-hidden="true"><i>O</i><i>I</i></span>
+          </label>
         </div>
       </section>
-
-      <div class="master">
-        <label class="switch" for="toggle">
-          <span class="switch-text">
-            <span class="switch-title">Replace ads with art</span>
-            <span class="switch-sub" id="switch-sub">On for every site except paused ones</span>
-          </span>
-          <input type="checkbox" id="toggle" role="switch" />
-          <span class="track" aria-hidden="true"><span class="knob"></span></span>
-        </label>
-      </div>
 
       <nav class="tabs" role="tablist" aria-label="Sections">
         <button class="tab" role="tab" id="tab-sets" aria-controls="panel-sets" aria-selected="true">Art sets</button>

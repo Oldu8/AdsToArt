@@ -25,7 +25,7 @@ src/
   popup/
     popup.html                   # Extension popup UI
     popup.js                     # Status, switch, sets, paused sites
-    index.css                    # Popup styles (white plastic / aluminium, Archivo)
+    index.css                    # Popup styles (silver / graphite / yellow, Archivo + Doto)
 
 assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
 images/                          # GENERATED WebP sets + catalog.json (npm run images)
@@ -127,12 +127,15 @@ add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resou
 ## Popup UI
 
 [src/popup/](src/popup/) — one bundled module `popup.js` (imports `defaultWhiteList.js`), `popup.html`, `index.css`.
-Design: white molded plastic + brushed-aluminium trim, one cyan LED accent (amber = paused).
-Font: Archivo variable (wdth 62–125%), copied from `@fontsource-variable/archivo` into `build/popup/fonts/`.
-Chrome caps popups at 800×600 — keep total height under ~580px (now ~554).
+Design: space-age instrument. Palette graphite #2B2D31 (text, display) / silver #D9DADC (shell) /
+yellow #FFC93C (anything on or pressed); orange = paused. Mockups that led here: `design/*.html`.
+Fonts: Archivo variable (wdth 62–125%) for UI, Doto (dot matrix) for the display; both copied from
+`@fontsource-variable/*` into `build/popup/fonts/` by webpack.
+Chrome caps popups at 800×600 — keep total height under ~580px (now ~508).
 
-- **Viewport** (top screen): selected set preview + live status for the current tab (active / paused / off).
-- **Switch**: `storage.sync.enabled`. **Art sets**: radiogroup, list of sets in `SETS` in popup.js.
+- **Hero**: porthole with the selected set's preview + dot-matrix display (set number, name, current site)
+  + O/I rocker (`storage.sync.enabled`). Status chip in the top bar: Active / Paused / Off.
+- **Art sets**: keycaps radiogroup, list of sets in `SETS` in popup.js.
 - **Paused sites**: pause/resume the current tab's domain, add manually, list with Resume → `storage.local.whitelist`.
 
 All settings apply to open tabs immediately (content script listens to `storage.onChanged`).
