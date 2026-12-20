@@ -41,6 +41,10 @@ module.exports = (env, argv) => {
             from: 'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2',
             to: 'popup/fonts/archivo-latin-wdth-normal.woff2',
           },
+          {
+            from: 'node_modules/@fontsource-variable/doto/files/doto-latin-wght-normal.woff2',
+            to: 'popup/fonts/doto-latin-wght-normal.woff2',
+          },
           { from: 'src/dnr_rules.json', to: 'dnr_rules.json' },
         ],
       }),

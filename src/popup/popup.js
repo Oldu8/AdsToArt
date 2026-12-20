@@ -49,21 +49,33 @@ function renderSets() {
   );
 }
 
+function renderRivets() {
+  const port = $('port');
+  for (let i = 0; i < 12; i++) {
+    const rivet = document.createElement('span');
+    rivet.className = 'rivet';
+    rivet.style.setProperty('--a', `${i * 30}deg`);
+    port.append(rivet);
+  }
+}
+
 function renderSelection(animate) {
-  const set = SETS.find((s) => s.id === state.setId) || SETS[0];
+  const index = Math.max(0, SETS.findIndex((s) => s.id === state.setId));
+  const set = SETS[index];
   document.querySelectorAll('.cartridge').forEach((el) => {
     const checked = el.dataset.set === set.id;
     el.setAttribute('aria-checked', String(checked));
     el.tabIndex = checked ? 0 : -1;
   });
-  const preview = $('preview');
-  const viewport = document.querySelector('.viewport');
-  preview.src = imageUrl(set.id, 'default_v1.webp');
+  const hero = $('hero');
+  $('preview').src = imageUrl(set.id, 'default_v1.webp');
   $('preview-name').textContent = set.name;
+  $('set-num').textContent = String(index + 1).padStart(2, '0');
+  $('set-total').textContent = String(SETS.length).padStart(2, '0');
   if (animate) {
-    viewport.classList.remove('swap');
-    void viewport.offsetWidth; // restart the animation
-    viewport.classList.add('swap');
+    hero.classList.remove('swap');
+    void hero.offsetWidth; // restart the animation
+    hero.classList.add('swap');
   }
 }
 
@@ -81,22 +93,29 @@ function isBuiltInPause() {
 }
 
 function renderStatus() {
-  const viewport = document.querySelector('.viewport');
+  const shell = document.querySelector('.shell');
   const paused = isPaused();
-  viewport.classList.toggle('off', !state.enabled);
-  viewport.classList.toggle('paused', state.enabled && paused);
+  shell.classList.toggle('off', !state.enabled);
+  shell.classList.toggle('paused', state.enabled && paused);
 
-  let text;
-  if (!state.enabled) text = 'Off on all sites';
-  else if (paused) text = `Paused on ${state.tabDomain}`;
-  else if (state.tabDomain) text = `Active on ${state.tabDomain}`;
-  else text = 'Active';
-  $('status-text').textContent = text;
+  // Chip: one word. LCD: the site it applies to (full sentence for screen readers).
+  let word;
+  let line;
+  if (!state.enabled) {
+    word = 'Off';
+    line = 'off everywhere';
+  } else {
+    word = paused ? 'Paused' : 'Active';
+    line = state.tabDomain || 'this page';
+  }
+  $('status-chip').textContent = word;
+  $('status-text').textContent = line;
+  $('status-text').setAttribute(
+    'aria-label',
+    state.enabled ? `${word} on ${line}` : 'Off on all sites'
+  );
 
   $('toggle').checked = state.enabled;
-  $('switch-sub').textContent = state.enabled
-    ? 'On for every site except paused ones'
-    : 'Ads stay as they are everywhere';
 
   // "This page" row in the Sites tab
   const action = $('site-action');
@@ -258,6 +277,7 @@ $('sets').addEventListener('keydown', (event) => {
 });
 
 async function init() {
+  renderRivets();
   renderSets();
   const [sync, local, tabsList] = await Promise.all([
     chrome.storage.sync.get(['enabled', 'selectedSet']),

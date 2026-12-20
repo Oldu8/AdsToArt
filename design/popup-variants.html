@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Popup variants</title>
+    <!-- Serve the repo root: python3 -m http.server 8765 → /design/popup-variants.html -->
+    <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      @font-face {
+        font-family: 'Doto';
+        src: url('../node_modules/@fontsource-variable/doto/files/doto-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Instrument Serif';
+        src: url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Instrument Serif';
+        font-style: italic;
+        src: url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 28px 24px 48px;
+        background: #8d969d;
+        font: 13px/1.4 'Archivo', system-ui, sans-serif;
+        color: #1e2226;
+      }
+      .board {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        justify-content: center;
+      }
+      .col h2 {
+        margin: 0 0 4px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .col p.note {
+        max-width: 360px;
+        margin: 0 0 12px;
+        color: #e9edf0;
+        font-size: 12px;
+      }
+      .popup {
+        position: relative;
+        width: 360px;
+        height: 560px;
+        overflow: hidden;
+        border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(20, 28, 36, 0.35);
+      }
+      button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+      img { display: block; }
+
+      /* =====================================================
+         A — Keycaps: a hardware instrument. Chunky keys,
+         a rocker switch and an amber dot-matrix LCD.
+         ===================================================== */
+      .a {
+        --body: #e6e8ea;
+        --key: #f8f9fa;
+        --key-side: #c3c9ce;
+        --ink: #1d2125;
+        --ink-2: #646d75;
+        --hot: #ff5a1f;
+        background: var(--body);
+        padding: 14px 16px;
+      }
+      .a .head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+      .a .head img { width: 22px; height: 22px; border-radius: 5px; }
+      .a .head b { flex: 1; font-size: 15px; font-weight: 700; font-stretch: 120%; }
+      .a .head span { color: var(--ink-2); font-size: 11px; }
+      .a .window {
+        position: relative;
+        height: 128px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 3px #d2d7db, inset 0 2px 6px rgba(0,0,0,.35);
+      }
+      .a .window img { width: 100%; height: 100%; object-fit: cover; }
+      .a .lcd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #121619;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 #fff;
+        color: #ff9a62;
+        font: 700 17px/1.1 'Doto', monospace;
+        letter-spacing: .02em;
+        text-shadow: 0 0 6px rgba(255, 110, 50, .55);
+      }
+      .a .lcd small { font-size: 13px; color: #b9744f; text-shadow: none; }
+      .a .row { display: flex; align-items: center; gap: 12px; margin: 14px 2px; }
+      .a .row div { flex: 1; }
+      .a .row strong { display: block; font-weight: 640; }
+      .a .row span { color: var(--ink-2); font-size: 12px; }
+      .a .rocker {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 70px;
+        height: 34px;
+        padding: 3px;
+        border-radius: 8px;
+        background: #cfd4d8;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,.3);
+      }
+      .a .rocker i {
+        display: grid;
+        place-items: center;
+        border-radius: 5px;
+        font: 700 13px 'Archivo';
+        font-style: normal;
+        color: var(--ink-2);
+      }
+      .a .rocker i.on {
+        background: var(--hot);
+        color: #fff;
+        box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 0 10px rgba(255, 90, 31, .4);
+      }
+      .a .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+      .a .key {
+        position: relative;
+        padding: 5px 5px 7px;
+        border-radius: 9px;
+        background: var(--key);
+        box-shadow: 0 4px 0 var(--key-side), 0 5px 6px rgba(0,0,0,.18);
+        transition: transform .08s, box-shadow .08s;
+      }
+      .a .key img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+      .a .key span { display: block; margin-top: 5px; font-size: 10.5px; font-weight: 600; text-align: left; }
+      .a .key[aria-checked='true'] {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--key-side), 0 1px 2px rgba(0,0,0,.2);
+      }
+      .a .key[aria-checked='true']::after {
+        content: '';
+        position: absolute;
+        right: 8px;
+        bottom: 9px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--hot);
+        box-shadow: 0 0 6px var(--hot);
+      }
+      .a .foot { display: flex; justify-content: space-between; margin-top: 16px; font-size: 12px; color: var(--ink-2); }
+      .a .foot b { color: var(--ink); }
+
+      /* =====================================================
+         B — Porthole: a spacecraft hatch. The preview is a
+         riveted porthole; the eight sets are dial positions.
+         ===================================================== */
+      .b {
+        --panel: #eef1f3;
+        --ink: #1f262b;
+        --ink-2: #6a747c;
+        --led: #19c6e3;
+        background:
+          radial-gradient(120% 70% at 50% 0%, #ffffff 0%, transparent 60%),
+          var(--panel);
+        padding: 14px 16px;
+      }
+      .b .head { display: flex; align-items: center; gap: 8px; }
+      .b .head img { width: 22px; height: 22px; border-radius: 5px; }
+      .b .head b { flex: 1; font-size: 15px; font-weight: 700; font-stretch: 125%; }
+      .b .status {
+        display: flex; align-items: center; gap: 6px;
+        padding: 4px 9px; border-radius: 999px;
+        background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12);
+        font-size: 11px; color: var(--ink-2);
+      }
+      .b .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--led); box-shadow: 0 0 6px var(--led); }
+      .b .dial { position: relative; width: 300px; height: 300px; margin: 10px auto 0; }
+      .b .ring {
+        position: absolute; inset: 62px;
+        border-radius: 50%;
+        background: conic-gradient(from 210deg, #f6f8fa, #a9b1b8, #eef1f3, #8f98a0, #f6f8fa, #b5bcc2, #f6f8fa);
+        box-shadow: 0 6px 14px rgba(20,30,40,.3), inset 0 0 0 1px rgba(255,255,255,.7);
+      }
+      .b .rivet {
+        position: absolute; width: 6px; height: 6px; margin: -3px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #fff, #8a939b);
+      }
+      .b .glass {
+        position: absolute; inset: 12px; overflow: hidden; border-radius: 50%;
+        box-shadow: inset 0 0 0 2px rgba(0,0,0,.55), inset 0 0 22px rgba(0,0,0,.6);
+        background: #0d1216;
+      }
+      .b .glass img { width: 100%; height: 100%; object-fit: cover; }
+      .b .glass::after {
+        content: ''; position: absolute; inset: 0; border-radius: 50%;
+        background: linear-gradient(140deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.05) 30%, transparent 31%);
+      }
+      .b .stop {
+        position: absolute; width: 46px; height: 46px; margin: -23px;
+        border-radius: 50%; overflow: hidden;
+        box-shadow: 0 0 0 3px #fff, 0 2px 5px rgba(0,0,0,.25);
+        transition: box-shadow .15s, transform .15s;
+      }
+      .b .stop img { width: 100%; height: 100%; object-fit: cover; }
+      .b .stop[aria-checked='true'] {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 3px var(--led), 0 0 14px rgba(25,198,227,.6);
+      }
+      .b .name {
+        margin-top: 4px; text-align: center;
+        font-size: 22px; font-weight: 650; font-stretch: 125%;
+      }
+      .b .sub { text-align: center; color: var(--ink-2); font-size: 12px; }
+      .b .switch {
+        display: flex; align-items: center; gap: 12px;
+        margin-top: 14px; padding: 10px 12px; border-radius: 12px;
+        background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12);
+      }
+      .b .switch div { flex: 1; }
+      .b .switch strong { display: block; font-weight: 640; }
+      .b .switch span { color: var(--ink-2); font-size: 12px; }
+      .b .track { position: relative; width: 50px; height: 28px; border-radius: 999px; background: #dfe4e8; box-shadow: inset 0 2px 3px rgba(0,0,0,.15); }
+      .b .track::before { content: ''; position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(#fff, #b9c0c7); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+      .b .track::after { content: ''; position: absolute; top: 11px; left: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--led); box-shadow: 0 0 6px var(--led); }
+      .b .foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--ink-2); }
+      .b .foot b { color: var(--ink); }
+
+      /* =====================================================
+         C — Frosted: translucent acrylic over the set's own
+         colours, iridescent edges, a dot-matrix title.
+         ===================================================== */
+      .c { --ink: #15191c; --ink-2: rgba(21,25,28,.62); color: var(--ink); }
+      .c .ambient { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(34px) saturate(1.4); transform: scale(1.1); transition: background-image .3s; }
+      .c .frost { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(248,249,251,.5), rgba(248,249,251,.72)); }
+      .c .inner { position: relative; padding: 14px 16px; height: 100%; display: flex; flex-direction: column; }
+      .c .head { display: flex; align-items: center; gap: 8px; }
+      .c .head img { width: 22px; height: 22px; border-radius: 5px; }
+      .c .head b { flex: 1; font-size: 14px; font-weight: 640; }
+      .c .head span { font-size: 11px; color: var(--ink-2); }
+      .c .title { margin: 14px 0 2px; font: 800 44px/1 'Doto', monospace; letter-spacing: -.01em; }
+      .c .status { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12px; }
+      .c .status i { width: 7px; height: 7px; border-radius: 50%; background: #19c6e3; box-shadow: 0 0 6px #19c6e3; }
+      .pane {
+        position: relative;
+        border-radius: 16px;
+        background: rgba(255,255,255,.5);
+        backdrop-filter: blur(14px);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 6px 18px rgba(20,30,40,.12);
+      }
+      .pane::before {
+        content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+        background: linear-gradient(120deg, #ffd6f5, #c8f0ff 30%, #fff5c2 60%, #d9ccff);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        pointer-events: none;
+      }
+      .c .preview { margin-top: 14px; height: 150px; overflow: hidden; padding: 6px; }
+      .c .preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; }
+      .c .strip { display: flex; gap: 10px; margin: 14px 0 0; padding: 4px 2px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+      .c .tile { flex: none; width: 76px; scroll-snap-align: start; text-align: center; }
+      .c .tile img { width: 76px; height: 76px; object-fit: cover; border-radius: 14px; box-shadow: 0 3px 8px rgba(0,0,0,.18); transition: transform .15s; }
+      .c .tile span { display: block; margin-top: 5px; font-size: 11px; font-weight: 560; }
+      .c .tile[aria-checked='true'] img { transform: translateY(-3px); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #9fdcff, 0 8px 16px rgba(0,0,0,.25); }
+      .c .switch { display: flex; align-items: center; gap: 12px; margin-top: auto; padding: 11px 14px; }
+      .c .switch div { flex: 1; }
+      .c .switch strong { display: block; font-weight: 640; }
+      .c .switch span { color: var(--ink-2); font-size: 12px; }
+      .c .pill { position: relative; width: 50px; height: 28px; border-radius: 999px; background: linear-gradient(120deg, #ffc6ee, #a9e6ff, #fff1a8); }
+      .c .pill::after { content: ''; position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+      .c .foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+      .c .foot b { color: var(--ink); }
+
+      /* =====================================================
+         D — Gallery: the popup is a white gallery wall. The
+         preview hangs framed under a spotlight; sets are a
+         salon hang, and the chosen one gets a red dot.
+         ===================================================== */
+      .d {
+        --wall: #eff0ee;
+        --ink: #1c1d1f;
+        --ink-2: #6f7175;
+        --dot: #e2322b;
+        background: radial-gradient(70% 45% at 50% 18%, #ffffff 0%, var(--wall) 70%);
+        padding: 14px 18px;
+      }
+      .d .head { display: flex; align-items: baseline; gap: 8px; }
+      .d .head b { flex: 1; font: 400 24px/1 'Instrument Serif', serif; }
+      .d .head span { font-size: 11px; color: var(--ink-2); }
+      .d .frame {
+        width: 212px; margin: 14px auto 0; padding: 10px;
+        background: #fff;
+        box-shadow: 0 0 0 5px #1c1d1f, 0 14px 22px rgba(0,0,0,.22);
+      }
+      .d .frame img { width: 100%; height: 118px; object-fit: cover; }
+      .d .plaque {
+        width: 168px; margin: 12px auto 0; padding: 6px 10px;
+        background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+        text-align: center;
+      }
+      .d .plaque strong { display: block; font: italic 400 18px/1.1 'Instrument Serif', serif; }
+      .d .plaque span { font-size: 10.5px; color: var(--ink-2); }
+      .d .hang {
+        display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 24px;
+        gap: 8px; margin-top: 14px;
+      }
+      .d .art { position: relative; padding: 3px; background: #fff; box-shadow: 0 0 0 2px #2a2b2e, 0 4px 6px rgba(0,0,0,.18); }
+      .d .art img { width: 100%; height: 100%; object-fit: cover; }
+      .d .art:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+      .d .art:nth-child(2) { grid-column: span 1; grid-row: span 2; }
+      .d .art:nth-child(3) { grid-column: span 3; grid-row: span 2; }
+      .d .art:nth-child(4) { grid-column: span 2; grid-row: span 2; }
+      .d .art:nth-child(5) { grid-column: span 2; grid-row: span 2; }
+      .d .art:nth-child(6) { grid-column: span 2; grid-row: span 2; }
+      .d .art:nth-child(7) { grid-column: span 3; grid-row: span 1; }
+      .d .art:nth-child(8) { grid-column: span 3; grid-row: span 1; }
+      .d .art[aria-checked='true']::after {
+        content: ''; position: absolute; right: -4px; bottom: -4px;
+        width: 11px; height: 11px; border-radius: 50%;
+        background: var(--dot); box-shadow: 0 0 0 2px #fff;
+      }
+      .d .switch { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid #d9dad7; }
+      .d .switch div { flex: 1; }
+      .d .switch strong { display: block; font-weight: 620; }
+      .d .switch span { color: var(--ink-2); font-size: 12px; }
+      .d .track { position: relative; width: 46px; height: 26px; border-radius: 999px; background: #1c1d1f; }
+      .d .track::after { content: ''; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+      .d .foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+      .d .foot b { color: var(--ink); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <section class="col">
+        <h2>A. Keycaps</h2>
+        <p class="note">A hardware instrument: sets are chunky keys that press down, a rocker switch, an amber dot-matrix display.</p>
+        <div class="popup a" data-variant="a">
+          <div class="head"><img src="../icons/icon48.png" alt="" /><b>AdsToArt</b><span>v1.2</span></div>
+          <div class="window"><img data-preview alt="" /></div>
+          <div class="lcd"><span data-name></span><small>theguardian.com</small></div>
+          <div class="row">
+            <div><strong>Replace ads with art</strong><span>On for every site except paused ones</span></div>
+            <div class="rocker" aria-hidden="true"><i>O</i><i class="on">I</i></div>
+          </div>
+          <div class="keys" data-sets></div>
+          <div class="foot"><span>Paused sites: 2</span><b>Support on Donatello</b></div>
+        </div>
+      </section>
+
+      <section class="col">
+        <h2>B. Porthole</h2>
+        <p class="note">A spacecraft hatch: the preview is a riveted porthole and the eight sets sit around it like dial positions.</p>
+        <div class="popup b" data-variant="b">
+          <div class="head"><img src="../icons/icon48.png" alt="" /><b>AdsToArt</b><span class="status"><i></i>Active</span></div>
+          <div class="dial" data-sets>
+            <div class="ring"><div class="glass"><img data-preview alt="" /></div></div>
+          </div>
+          <div class="name" data-name></div>
+          <div class="sub">Showing on theguardian.com</div>
+          <div class="switch">
+            <div><strong>Replace ads with art</strong><span>On for every site except paused ones</span></div>
+            <span class="track" aria-hidden="true"></span>
+          </div>
+          <div class="foot"><span>Paused sites: 2</span><b>Support on Donatello</b></div>
+        </div>
+      </section>
+
+      <section class="col">
+        <h2>C. Frosted</h2>
+        <p class="note">Translucent acrylic over the chosen set's own colours, iridescent edges, a dot-matrix title. The whole popup changes mood with the set.</p>
+        <div class="popup c" data-variant="c">
+          <div class="ambient" data-ambient></div>
+          <div class="frost"></div>
+          <div class="inner">
+            <div class="head"><img src="../icons/icon48.png" alt="" /><b>AdsToArt</b><span>theguardian.com</span></div>
+            <div class="title" data-name></div>
+            <div class="status"><i></i>Replacing ads on this site</div>
+            <div class="pane preview"><img data-preview alt="" /></div>
+            <div class="strip" data-sets></div>
+            <div class="pane switch">
+              <div><strong>Replace ads with art</strong><span>On for every site except paused ones</span></div>
+              <span class="pill" aria-hidden="true"></span>
+            </div>
+            <div class="foot"><span>Paused sites: 2</span><b>Support on Donatello</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col">
+        <h2>D. Gallery</h2>
+        <p class="note">Wildcard, not sci-fi: a white gallery wall. The set hangs framed under a spotlight, the others are a salon hang, and the chosen one gets the red "sold" dot.</p>
+        <div class="popup d" data-variant="d">
+          <div class="head"><b>AdsToArt</b><span>Now showing on theguardian.com</span></div>
+          <div class="frame"><img data-preview alt="" /></div>
+          <div class="plaque"><strong data-name></strong><span>8 works, picked at random</span></div>
+          <div class="hang" data-sets></div>
+          <div class="switch">
+            <div><strong>Show art instead of ads</strong><span>Every site except paused ones</span></div>
+            <span class="track" aria-hidden="true"></span>
+          </div>
+          <div class="foot"><span>Paused sites: 2</span><b>Support on Donatello</b></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const SETS = [
+        ['set_space', 'Space'],
+        ['set_cats', 'Cats'],
+        ['set_flower', 'Dark flowers'],
+        ['set_pixel', 'Pixel art'],
+        ['set_painting', 'Paintings'],
+        ['set_movies', 'Movies'],
+        ['set_animals', 'Animals'],
+        ['set_city', 'Night city'],
+      ];
+      const thumb = (id) => `../images/${id}/thumbnail.webp`;
+      const big = (id) => `../images/${id}/default_v1.webp`;
+      const START = { a: 'set_space', b: 'set_painting', c: 'set_city', d: 'set_painting' };
+
+      document.querySelectorAll('[data-variant]').forEach((popup) => {
+        const v = popup.dataset.variant;
+        const host = popup.querySelector('[data-sets]');
+        const buttons = SETS.map(([id, name], i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'radio');
+          b.dataset.set = id;
+          b.title = name;
+          const img = document.createElement('img');
+          img.src = thumb(id);
+          img.alt = '';
+          b.append(img);
+          if (v === 'a') { b.className = 'key'; b.insertAdjacentHTML('beforeend', `<span>${name}</span>`); }
+          if (v === 'c') { b.className = 'tile'; b.insertAdjacentHTML('beforeend', `<span>${name}</span>`); }
+          if (v === 'd') { b.className = 'art'; }
+          if (v === 'b') {
+            b.className = 'stop';
+            const angle = (i / SETS.length) * Math.PI * 2 - Math.PI / 2;
+            b.style.left = `${150 + Math.cos(angle) * 126}px`;
+            b.style.top = `${150 + Math.sin(angle) * 126}px`;
+          }
+          b.addEventListener('click', () => select(id));
+          host.append(b);
+          return b;
+        });
+        if (v === 'b') {
+          const ring = popup.querySelector('.ring');
+          for (let i = 0; i < 12; i++) {
+            const r = document.createElement('span');
+            r.className = 'rivet';
+            const a = (i / 12) * Math.PI * 2;
+            r.style.left = `${88 + Math.cos(a) * 82}px`;
+            r.style.top = `${88 + Math.sin(a) * 82}px`;
+            ring.append(r);
+          }
+        }
+        function select(id) {
+          const name = SETS.find((s) => s[0] === id)[1];
+          buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.set === id)));
+          popup.querySelector('[data-preview]').src = big(id);
+          popup.querySelectorAll('[data-name]').forEach((n) => (n.textContent = name));
+          const ambient = popup.querySelector('[data-ambient]');
+          if (ambient) ambient.style.backgroundImage = `url(${big(id)})`;
+        }
+        select(START[v]);
+      });
+    </script>
+  </body>
+</html>

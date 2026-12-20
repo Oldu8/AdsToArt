@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>NASA variant in gray / silver / yellow</title>
+    <!-- Serve the repo root: python3 -m http.server 8765 → /design/popup-nasa-palette.html -->
+    <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      @font-face {
+        font-family: 'Doto';
+        src: url('../node_modules/@fontsource-variable/doto/files/doto-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 100 900;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 24px; background: #7d858c; font: 13px/1.4 'Archivo', system-ui, sans-serif; }
+      .board { display: grid; grid-template-columns: repeat(4, 360px); gap: 26px 22px; justify-content: center; }
+      .col h2 { margin: 0; color: #fff; font-size: 15px; font-weight: 650; }
+      .col p { margin: 2px 0 10px; color: #eef1f3; font-size: 12px; min-height: 34px; }
+      button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+      img { display: block; }
+
+      .popup {
+        position: relative;
+        width: 360px;
+        height: 540px;
+        padding: 14px 16px;
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--body);
+        color: var(--ink);
+        box-shadow: 0 18px 40px rgba(10, 16, 22, 0.38);
+      }
+      .popup::before {
+        /* body texture: optional stripes for translucent plastics */
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: var(--texture, none);
+      }
+      .popup > * { position: relative; }
+      .head { display: flex; align-items: center; gap: 8px; height: 26px; }
+      .head img { width: 22px; height: 22px; border-radius: 5px; }
+      .head b { flex: 1; font-size: 15px; font-weight: 720; font-stretch: 122%; letter-spacing: .01em; }
+      .chip {
+        display: flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+        background: var(--key); box-shadow: 0 1px 0 var(--key-side); font-size: 11px; color: var(--key-ink, var(--ink-2));
+      }
+      .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+      .hero { display: grid; grid-template-columns: 156px 1fr; gap: 12px; margin-top: 12px; }
+      .port { position: relative; width: 156px; height: 156px; border-radius: 50%;
+        background: conic-gradient(from 210deg, var(--m1), var(--m2), var(--m1), var(--m3), var(--m1), var(--m2), var(--m1));
+        box-shadow: 0 5px 12px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.4);
+      }
+      .port .glass { position: absolute; inset: 11px; border-radius: 50%; overflow: hidden; background: #0b0f12;
+        box-shadow: inset 0 0 0 2px rgba(0,0,0,.6), inset 0 0 18px rgba(0,0,0,.6); }
+      .port .glass img { width: 100%; height: 100%; object-fit: cover; }
+      .port .glass::after { content: ''; position: absolute; inset: 0; border-radius: 50%;
+        background: linear-gradient(140deg, rgba(255,255,255,.32), rgba(255,255,255,.04) 32%, transparent 33%); }
+      .rivet { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #fff, var(--m3)); }
+
+      .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+      .lcd { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 9px 11px;
+        border-radius: 9px; background: var(--lcd-bg); color: var(--lcd-fg);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,.55), 0 1px 0 var(--lcd-lip, rgba(255,255,255,.7));
+        font-family: 'Doto', monospace; font-weight: 700; }
+      .lcd .big { font-size: 19px; line-height: 1; text-shadow: 0 0 7px var(--lcd-glow); white-space: nowrap; overflow: hidden; }
+      .lcd .small { font-size: 12px; opacity: .75; }
+      .lcd .small b { color: var(--lcd-fg); }
+      .rocker { display: flex; align-items: center; gap: 10px; }
+      .rocker span { flex: 1; font-size: 12px; font-weight: 620; line-height: 1.2; }
+      .rocker div { display: grid; grid-template-columns: 1fr 1fr; width: 66px; height: 32px; padding: 3px; border-radius: 8px;
+        background: var(--recess); box-shadow: inset 0 1px 3px rgba(0,0,0,.3); }
+      .rocker i { display: grid; place-items: center; border-radius: 5px; font: 700 12px 'Archivo'; font-style: normal; color: var(--ink-2); }
+      .rocker i.on { background: var(--accent); color: var(--on-accent, #fff);
+        box-shadow: inset 0 -2px 0 rgba(0,0,0,.22), 0 0 10px var(--accent-glow, transparent); }
+
+      .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 16px; }
+      .key { position: relative; padding: 5px 5px 6px; border-radius: 9px; background: var(--key);
+        box-shadow: 0 4px 0 var(--key-side), 0 5px 7px rgba(0,0,0,.2); transition: transform .08s, box-shadow .08s; text-align: left; }
+      .key img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+      .key span { display: block; margin-top: 5px; font-size: 10.5px; font-weight: 620; color: var(--key-ink, var(--ink)); white-space: nowrap; }
+      .key::before { /* colour tab per key, used by the multi-colour palettes */
+        content: ''; position: absolute; left: 5px; right: 5px; bottom: 0; height: 3px; border-radius: 0 0 6px 6px; background: var(--tab, transparent); }
+      .key[aria-checked='true'] { transform: translateY(3px); box-shadow: 0 1px 0 var(--key-side), 0 1px 2px rgba(0,0,0,.25); }
+      .key[aria-checked='true']::after { content: ''; position: absolute; right: 8px; bottom: 9px; width: 6px; height: 6px; border-radius: 50%;
+        background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+      .pause { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 8px 8px 8px 12px; border-radius: 10px;
+        background: var(--recess); box-shadow: inset 0 1px 2px rgba(0,0,0,.18); }
+      .pause div { flex: 1; font-size: 12px; color: var(--ink-2); }
+      .pause div b { color: var(--ink); font-weight: 640; }
+      .pause button { padding: 6px 11px; border-radius: 7px; background: var(--key); box-shadow: 0 2px 0 var(--key-side);
+        font-size: 12px; font-weight: 640; color: var(--key-ink, var(--ink)); }
+      .foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--ink-2); }
+      .foot b { color: var(--ink); font-weight: 640; }
+    </style>
+  </head>
+  <body>
+    <div class="board" id="board"></div>
+    <template id="tpl">
+      <section class="col">
+        <h2></h2>
+        <p></p>
+        <div class="popup">
+          <div class="head"><img src="../icons/icon48.png" alt="" /><b>AdsToArt</b><span class="chip"><i></i>Active</span></div>
+          <div class="hero">
+            <div class="port"><div class="glass"><img data-preview alt="" /></div></div>
+            <div class="side">
+              <div class="lcd"><div class="small">SET <b data-num></b>/08</div><div class="big" data-name></div><div class="small">theguardian.com</div></div>
+              <div class="rocker"><span>Replace ads<br />with art</span><div><i>O</i><i class="on">I</i></div></div>
+            </div>
+          </div>
+          <div class="keys" data-keys></div>
+          <div class="pause"><div><b>theguardian.com</b> · 2 paused</div><button type="button">Pause here</button></div>
+          <div class="foot"><span>Paused sites</span><b>Support on Donatello</b></div>
+        </div>
+      </section>
+    </template>
+
+    <script>
+      const SETS = [
+        ['set_space', 'Space'], ['set_cats', 'Cats'], ['set_flower', 'Dark flowers'], ['set_pixel', 'Pixel art'],
+        ['set_painting', 'Paintings'], ['set_movies', 'Movies'], ['set_animals', 'Animals'], ['set_city', 'Night city'],
+      ];
+      const METAL = { '--m1': '#f6f8fa', '--m2': '#aab2b9', '--m3': '#8a939b' };
+      const DARK_METAL = { '--m1': '#5a5e63', '--m2': '#2a2d30', '--m3': '#1b1d1f' };
+
+      const G = '#2B2D31', S = '#D9DADC', Y = '#FFC93C';
+      const stripe = (c) => `linear-gradient(90deg, transparent 0 18px, ${c} 18px 22px, transparent 22px)`;
+      const LCD = { '--lcd-bg': G, '--lcd-fg': Y, '--lcd-glow': 'rgba(255,201,60,.7)' };
+      const WAYS = [
+        {
+          title: '4a. Silver shell',
+          note: 'Silver body, gray text, yellow for everything you can press or that is "on".',
+          set: 'set_space', texture: stripe(Y),
+          vars: { '--body': S, '--key': '#F2F3F4', '--key-side': '#A7A9AE', '--recess': '#C8CACD', '--ink': G, '--ink-2': '#5E6168',
+            '--accent': Y, '--on-accent': G, '--accent-glow': 'rgba(255,201,60,.55)', ...LCD, ...METAL },
+        },
+        {
+          title: '4b. White NASA',
+          note: 'Closest to variant 4: white body, gray text, gray stripe, yellow instead of red.',
+          set: 'set_painting', texture: stripe(G),
+          vars: { '--body': '#F6F6F5', '--key': '#FFFFFF', '--key-side': S, '--recess': '#E9EAEB', '--ink': G, '--ink-2': '#686B71',
+            '--accent': Y, '--on-accent': G, '--accent-glow': 'rgba(255,201,60,.5)', ...LCD, ...METAL },
+        },
+        {
+          title: '4c. Graphite',
+          note: 'Dark: gray body, silver text, yellow accents. Silver porthole pops on the dark shell.',
+          set: 'set_city', texture: stripe(Y),
+          vars: { '--body': G, '--key': '#3A3D43', '--key-side': '#17181B', '--key-ink': S, '--recess': '#222428', '--ink': S, '--ink-2': '#999CA2',
+            '--accent': Y, '--on-accent': G, '--accent-glow': 'rgba(255,201,60,.5)', ...LCD, '--lcd-bg': '#18191C', '--lcd-lip': 'rgba(255,255,255,.08)', ...METAL },
+        },
+        {
+          title: '4d. Silver + gray keys',
+          note: 'Silver body, keys in dark gray with silver labels (like hardware buttons), yellow LEDs.',
+          set: 'set_animals', texture: stripe(Y),
+          vars: { '--body': S, '--key': G, '--key-side': '#131416', '--key-ink': S, '--recess': '#C6C8CB', '--ink': G, '--ink-2': '#5E6168',
+            '--accent': Y, '--on-accent': G, '--accent-glow': 'rgba(255,201,60,.55)', ...LCD, ...METAL },
+        },
+      ];
+
+      const board = document.getElementById('board');
+      const tpl = document.getElementById('tpl');
+      for (const way of WAYS) {
+        const node = tpl.content.cloneNode(true);
+        node.querySelector('h2').textContent = way.title;
+        node.querySelector('p').textContent = way.note;
+        const popup = node.querySelector('.popup');
+        for (const [k, v] of Object.entries(way.vars)) popup.style.setProperty(k, v);
+        if (way.texture) popup.style.setProperty('--texture', way.texture);
+
+        const port = popup.querySelector('.port');
+        for (let i = 0; i < 12; i++) {
+          const r = document.createElement('span');
+          r.className = 'rivet';
+          const a = (i / 12) * Math.PI * 2;
+          r.style.left = `${78 + Math.cos(a) * 72.5}px`;
+          r.style.top = `${78 + Math.sin(a) * 72.5}px`;
+          port.append(r);
+        }
+
+        const keys = popup.querySelector('[data-keys]');
+        const buttons = SETS.map(([id, name], i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'key';
+          b.setAttribute('role', 'radio');
+          b.dataset.set = id;
+          if (way.tabs) b.style.setProperty('--tab', way.tabs[i]);
+          b.innerHTML = `<img src="../images/${id}/thumbnail.webp" alt="" /><span>${name}</span>`;
+          b.addEventListener('click', () => select(id));
+          keys.append(b);
+          return b;
+        });
+        function select(id) {
+          const i = SETS.findIndex((s) => s[0] === id);
+          buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.set === id)));
+          popup.querySelector('[data-preview]').src = `../images/${id}/default_v1.webp`;
+          popup.querySelector('[data-name]').textContent = SETS[i][1];
+          popup.querySelector('[data-num]').textContent = String(i + 1).padStart(2, '0');
+        }
+        select(way.set);
+        board.append(node);
+      }
+    </script>
+  </body>
+</html>
