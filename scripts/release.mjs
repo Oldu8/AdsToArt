@@ -78,7 +78,7 @@ try {
 if (!dryRun) {
   run('git add manifest.json package.json package-lock.json');
   run(`git commit -m "chore(release): v${version}"`);
-  run(`git tag v${version}`);
+  run(`git tag -a v${version} -m "v${version}"`);
   run('git push --follow-tags origin master');
   console.log(`\n✔ v${version} submitted for review, commit and tag pushed to master`);
 } else {
