@@ -18,6 +18,16 @@
     };
   }
 
+  // A still capture can land mid fade-in (art at ~20% opacity): show frames at full opacity at once.
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (init) {
+    const root = attach.call(this, init);
+    const style = document.createElement('style');
+    style.textContent = '*{transition:none!important;animation:none!important}';
+    root.appendChild(style);
+    return root;
+  };
+
   window.chrome = {
     runtime: { getURL: (p) => `/${p}` },
     storage: {
