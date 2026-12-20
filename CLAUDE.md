@@ -30,6 +30,7 @@ src/
 assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
 images/                          # GENERATED WebP sets + catalog.json (npm run images)
 scripts/build-images.mjs         # Asset pipeline (sharp)
+icons/src/*.svg                  # Logo source (easel A); icon-small.svg for 16/32 px
 scripts/package.sh               # Zip for Chrome Web Store (npm run package → dist/)
 test/harness.html                # Runs the bundle with a fake chrome API
 store/                           # Web Store images: site.html + card.html (fictional news site), frames.html,
@@ -151,6 +152,7 @@ Preview without the extension: `test/popup.html` (see HOW_TO_TEST.md).
 npm run build         # development build (source maps)
 npm run build:prod    # production build (minified)
 npm run images        # regenerate images/ from assets/sets/
+npm run icons         # render icons/icon{16,32,48,128}.png from icons/src/*.svg
 npm run package       # prod build + dist/adstoart-<version>.zip for the Web Store
 npm run screenshots   # build + render store/screenshots/*.png with headless Chrome
 npm run release       # master only: bump patch (or `-- minor`), zip, submit, commit + tag, push

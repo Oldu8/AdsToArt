@@ -5,6 +5,7 @@
   "main": "content.js",
   "scripts": {
     "images": "node scripts/build-images.mjs",
+    "icons": "node scripts/build-icons.mjs",
     "build": "webpack",
     "build:prod": "webpack --mode production",
     "build:dev": "webpack --mode development",
