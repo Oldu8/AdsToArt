@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>The Meridian</title>
+    <!--
+      Fictional news site for Store screenshots (no real brands).
+      Served from the repo root by scripts/screenshots.mjs.
+        ?art=1             run build/content.bundle.js (ads → art); default: plain ads
+        ?set=set_cats      image set
+        ?labels=1          show slot sizes over every ad slot
+        ?scroll=600        start scrolled down
+    -->
+    <script>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        if (params.get('art') !== '1') return;
+        window.chrome = {
+          runtime: { getURL: (p) => `/${p}` },
+          storage: {
+            sync: {
+              get: async () => ({ enabled: true, selectedSet: params.get('set') || 'set_space' }),
+              set: async () => {},
+            },
+            local: { get: async () => ({ whitelist: [] }), set: async () => {} },
+            onChanged: { addListener: () => {} },
+          },
+        };
+        document.write('<script src="/build/content.bundle.js"><\/script>');
+      })();
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f6f5f2; color: #1d1d1f; font: 15px/1.55 Georgia, 'Times New Roman', serif; }
+      a { color: inherit; text-decoration: none; }
+      .wrap { width: 1200px; margin: 0 auto; padding: 0 24px; }
+      .util { font: 12px system-ui, sans-serif; color: #6b6b6b; display: flex; justify-content: space-between; padding: 10px 0; }
+      .mast { text-align: center; border-bottom: 3px double #1d1d1f; padding: 6px 0 14px; }
+      .mast h1 { margin: 0; font: 700 54px/1 Georgia, serif; letter-spacing: -0.5px; }
+      .mast p { margin: 6px 0 0; font: italic 13px Georgia, serif; color: #6b6b6b; }
+      nav { display: flex; justify-content: center; gap: 26px; font: 600 13px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.6px; padding: 12px 0; border-bottom: 1px solid #d6d3cc; }
+      .slot-row { display: flex; justify-content: center; padding: 18px 0; }
+      .slot { position: relative; }
+      .grid { display: grid; grid-template-columns: 1fr 300px; gap: 40px; padding: 8px 0 40px; }
+      .kicker { font: 700 12px system-ui, sans-serif; color: #b3261e; text-transform: uppercase; letter-spacing: 1px; }
+      .lead h2 { font: 700 40px/1.1 Georgia, serif; margin: 6px 0 12px; letter-spacing: -0.5px; }
+      .dek { font-size: 18px; color: #4a4a4a; margin: 0 0 16px; }
+      .by { font: 12px system-ui, sans-serif; color: #6b6b6b; margin-bottom: 16px; }
+      .photo { border-radius: 2px; background: linear-gradient(160deg, #c9c6bf 0%, #8f8b84 55%, #5d5a55 100%); position: relative; overflow: hidden; }
+      .photo::after { content: ''; position: absolute; left: 12%; right: 30%; bottom: 0; height: 46%; background: rgba(40, 38, 35, 0.35); clip-path: polygon(0 100%, 22% 30%, 40% 62%, 63% 8%, 100% 100%); }
+      .photo.b { background: linear-gradient(200deg, #d8d5ce, #9d9991 60%, #6e6a64); }
+      .photo.c { background: linear-gradient(120deg, #bdbab3, #7d7973); }
+      .cap { font: 12px system-ui, sans-serif; color: #6b6b6b; margin: 6px 0 18px; }
+      .body p { margin: 0 0 14px; }
+      .inline-slot { display: flex; justify-content: center; margin: 22px 0; }
+      .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; border-top: 1px solid #d6d3cc; padding-top: 20px; margin-top: 10px; }
+      .more h3 { font: 700 18px/1.25 Georgia, serif; margin: 10px 0 6px; }
+      .more p { margin: 0; font-size: 14px; color: #4a4a4a; }
+      aside h4 { font: 700 13px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; border-top: 3px solid #1d1d1f; padding-top: 8px; margin: 26px 0 8px; }
+      aside ol { margin: 0; padding-left: 22px; }
+      aside li { font: 700 16px/1.3 Georgia, serif; padding: 8px 0; border-bottom: 1px solid #d6d3cc; }
+
+      /* fake ad creatives: loud on purpose */
+      .ad { overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: Impact, 'Arial Black', sans-serif; text-transform: uppercase; text-align: center; color: #fff; position: relative; }
+      .ad::before { content: 'Ad'; position: absolute; top: 3px; right: 4px; font: 10px system-ui, sans-serif; background: #fff; color: #555; padding: 0 4px; border-radius: 2px; text-transform: none; }
+      .ad b { display: block; }
+      .ad .btn { font: 700 13px system-ui, sans-serif; background: #ffeb3b; color: #c62828; padding: 8px 14px; border-radius: 4px; }
+      .ad-sale { background: repeating-linear-gradient(-45deg, #e53935 0 18px, #c62828 18px 36px); }
+      .ad-sale b { font-size: 40px; text-shadow: 3px 3px 0 #7f0000; }
+      .ad-win { background: radial-gradient(circle at 30% 40%, #00e5ff, #2962ff 60%, #1a237e); flex-direction: column; font-size: 30px; }
+      .ad-win b { font-size: 44px; color: #ffeb3b; text-shadow: 3px 3px 0 #1a237e; }
+      .ad-slim { background: linear-gradient(90deg, #00c853, #64dd17); color: #0b3d0b; font-size: 22px; }
+      .ad-pc { background: #222; color: #ff1744; flex-direction: column; font-size: 26px; border: 4px solid #ff1744; }
+      .ad-pc small { color: #fff; font: 14px system-ui, sans-serif; text-transform: none; }
+      .ad-tall { background: linear-gradient(180deg, #ff6d00, #ff1744 50%, #aa00ff); flex-direction: column; font-size: 34px; line-height: 1.05; padding: 20px; }
+      .ad-tall b { font-size: 64px; color: #ffeb3b; }
+
+      .size-tag { position: absolute; top: 8px; left: 8px; z-index: 2147483647; font: 700 13px/1 system-ui, sans-serif; background: #ffc93c; color: #2b2d31; padding: 6px 9px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.25); pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="util"><span>Tuesday, 14 October</span><span>Subscribe · Sign in</span></div>
+      <header class="mast">
+        <h1>The Meridian</h1>
+        <p>Independent news since 1921</p>
+      </header>
+      <nav><a>World</a><a>Politics</a><a>Business</a><a>Science</a><a>Culture</a><a>Sport</a><a>Travel</a><a>Opinion</a></nav>
+
+      <div class="slot-row">
+        <div class="slot" data-size="970×90">
+          <div class="bannerAd ad ad-sale" style="width:970px;height:90px"><b>Mega sale −70%</b><span class="btn">Shop now</span></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <main>
+          <article class="lead">
+            <div class="kicker">Science</div>
+            <h2>The quiet observatory that mapped a thousand new stars</h2>
+            <p class="dek">High in the hills, a small team with an old telescope keeps finding what bigger projects miss.</p>
+            <div class="by">By Elena Ward · 6 min read</div>
+            <div class="photo" style="height:330px"></div>
+            <div class="cap">The dome at dusk, before the night's first exposure.</div>
+            <div class="body">
+              <p>Every clear night the shutters open at nine. By dawn the team has a few hundred frames, most of them empty sky, a handful worth a second look. Over twelve years those handfuls have added up.</p>
+              <div class="inline-slot">
+                <div class="slot" data-size="468×60">
+                  <div class="bannerAd ad ad-slim" style="width:468px;height:60px">Lose 10 kg in 7 days <span class="btn">Learn how</span></div>
+                </div>
+              </div>
+              <p>"People expect discoveries to come from the biggest instruments," says the observatory's director. "Mostly they come from patience, and from looking at the same patch of sky long enough to notice it changed."</p>
+              <p>The catalogue, published this week, lists 1,042 objects. Some are variable stars, some are distant galaxies caught mid-flare, and a few still have no explanation at all.</p>
+            </div>
+          </article>
+
+          <div class="more">
+            <div><div class="photo b" style="height:150px"></div><h3>Rail line reopens after a decade of repairs</h3><p>Commuters return to a route many thought was gone for good.</p></div>
+            <div><div class="photo c" style="height:150px"></div><h3>A chef's case for the humble lentil</h3><p>Cheap, fast and better than you remember.</p></div>
+            <div><div class="photo" style="height:150px"></div><h3>Why the city's bridges are being painted blue</h3><p>The answer involves birds, mostly.</p></div>
+          </div>
+        </main>
+
+        <aside>
+          <div class="slot" data-size="300×250">
+            <div class="bannerAd ad ad-win" style="width:300px;height:250px">You've won!<b>New phone</b><span class="btn">Claim prize</span></div>
+          </div>
+          <h4>Most read</h4>
+          <ol>
+            <li>Storm season arrives early on the coast</li>
+            <li>Inside the last typewriter repair shop</li>
+            <li>Ten walks you can do without a car</li>
+          </ol>
+          <h4>&nbsp;</h4>
+          <div class="slot" data-size="300×600">
+            <div class="bannerAd ad ad-tall" style="width:300px;height:600px">Hot deals<b>−90%</b>today only<span class="btn">Hurry up</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="slot-row" style="padding-top:0">
+        <div class="slot" data-size="728×90">
+          <div class="bannerAd ad ad-pc" style="width:728px;height:90px">Your PC is slow! <small>Download the free cleaner now</small></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      if (params.get('labels') === '1') {
+        document.querySelectorAll('.slot').forEach((slot) => {
+          const tag = document.createElement('span');
+          tag.className = 'size-tag';
+          tag.textContent = slot.dataset.size;
+          slot.appendChild(tag);
+        });
+      }
+      if (params.get('scroll')) window.scrollTo(0, Number(params.get('scroll')));
+    </script>
+  </body>
+</html>

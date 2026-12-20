@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AdsToArt — Store frames</title>
+    <!--
+      Chrome Web Store screenshots (1280×800) and promo tile (440×280).
+      ?shot=1|2|3|4|tile — rendered by scripts/screenshots.mjs, or open by hand at
+      http://localhost:8765/store/frames.html?shot=1 (serve the repo root, after npm run build).
+      The site inside is store/site.html running the real content bundle; the popup is
+      the real build/popup/popup.html with a stubbed chrome API.
+    -->
+    <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('/build/popup/fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Doto';
+        src: url('/build/popup/fonts/doto-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      :root {
+        --graphite: #2b2d31;
+        --silver: #d9dadc;
+        --yellow: #ffc93c;
+        --ink-2: #5e6168;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        width: 1280px; height: 800px; overflow: hidden; position: relative;
+        background: radial-gradient(120% 90% at 85% 10%, #eceded 0%, var(--silver) 55%, #c9cacd 100%);
+        color: var(--graphite); font-family: 'Archivo', system-ui, sans-serif;
+      }
+      body::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 6px; background: var(--yellow); }
+
+      .brand { position: absolute; left: 60px; top: 50px; display: flex; align-items: center; gap: 12px;
+        font-weight: 800; font-stretch: 112%; font-size: 22px; letter-spacing: 0.2px; }
+      .brand img { width: 36px; height: 36px; }
+      h1 { margin: 0; font-weight: 900; font-stretch: 115%; font-size: 64px; line-height: 0.98; letter-spacing: -1px; }
+      h1 em { font-style: normal; background: var(--yellow); padding: 0 10px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+      .sub { margin: 22px 0 0; font-size: 22px; line-height: 1.4; font-stretch: 100%; color: var(--ink-2); font-weight: 500; }
+      .lcd { display: inline-block; margin-top: 28px; font-family: 'Doto', monospace; font-weight: 800; font-size: 22px;
+        background: var(--graphite); color: var(--yellow); padding: 10px 16px; border-radius: 8px; letter-spacing: 1px; }
+
+      /* browser window mock */
+      .win { position: absolute; background: #fff; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 30px 60px -20px rgba(20, 22, 26, 0.45), 0 0 0 1px rgba(20, 22, 26, 0.12); }
+      .bar { height: 44px; background: var(--graphite); display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+      .bar i { width: 12px; height: 12px; border-radius: 50%; background: #5e6168; }
+      .bar i:first-child { background: var(--yellow); }
+      .url { flex: 1; margin: 0 14px; height: 26px; border-radius: 13px; background: #3c3f45; color: #c9cacd;
+        font: 500 13px system-ui, sans-serif; display: flex; align-items: center; padding: 0 14px; }
+      .ext { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; }
+      .ext img { width: 20px; height: 20px; }
+      .ext.on { background: #4a4d54; box-shadow: inset 0 0 0 2px var(--yellow); }
+      .view { position: relative; overflow: hidden; background: #f6f5f2; }
+      .view iframe { border: 0; width: 1280px; transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+
+      .chip { position: absolute; z-index: 3; font-weight: 800; font-stretch: 112%; font-size: 15px; letter-spacing: 1.5px;
+        text-transform: uppercase; padding: 8px 14px; border-radius: 6px; }
+      .chip.dark { background: var(--graphite); color: var(--silver); }
+      .chip.yellow { background: var(--yellow); color: var(--graphite); }
+
+      .popup { position: absolute; z-index: 4; width: 360px; height: 508px; border: 0; border-radius: 10px;
+        box-shadow: 0 24px 50px -12px rgba(20, 22, 26, 0.55), 0 0 0 1px rgba(20, 22, 26, 0.2); background: var(--silver); }
+
+      /* tile 440×280 */
+      body.tile { width: 440px; height: 280px; }
+      body.tile::before { left: 10px; width: 4px; }
+      .tile .brand { left: 32px; top: 28px; font-size: 18px; }
+      .tile .brand img { width: 28px; height: 28px; }
+      .tile h1 { position: absolute; left: 32px; top: 74px; font-size: 36px; }
+      .tile .lcd { position: absolute; left: 32px; bottom: 28px; font-size: 14px; padding: 7px 11px; margin: 0; }
+      .stack { position: absolute; left: 262px; top: 40px; width: 170px; height: 210px; }
+      .stack img { position: absolute; width: 104px; height: 150px; object-fit: cover; border-radius: 8px;
+        box-shadow: 0 14px 28px -10px rgba(20, 22, 26, 0.55), 0 0 0 3px #fff; }
+    </style>
+  </head>
+  <body>
+    <script>
+      const shot = new URLSearchParams(location.search).get('shot') || '1';
+      const SITE = 'themeridian.news';
+      const icon = '/icons/icon128.png';
+
+      const site = (q) => `/store/site.html?${q}`;
+      const html = (s) => document.body.insertAdjacentHTML('beforeend', s);
+
+      // browser window with the site scaled to `w` wide, `h` tall overall
+      function win({ x, y, w, h, q, extOn = false }) {
+        const s = w / 1280;
+        const viewH = h - 44;
+        html(`<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">
+          <div class="bar"><i></i><i></i><i></i><div class="url">${SITE}/science/observatory</div>
+            <div class="ext ${extOn ? 'on' : ''}"><img src="${icon}" alt=""></div></div>
+          <div class="view" style="height:${viewH}px">
+            <iframe src="${site(q)}" style="height:${Math.ceil(viewH / s)}px;transform:scale(${s})" scrolling="no"></iframe>
+          </div></div>`);
+      }
+
+      // the real popup, stubbed: same approach as test/popup.html
+      function popup({ x, y, set = 'set_space', whitelist = [], tab = 'sets' }) {
+        const frame = document.createElement('iframe');
+        frame.className = 'popup';
+        frame.style.left = x + 'px';
+        frame.style.top = y + 'px';
+        document.body.appendChild(frame);
+        const stub = `(() => {
+          const stores = { sync: { enabled: true, selectedSet: ${JSON.stringify(set)} },
+                           local: { whitelist: ${JSON.stringify(whitelist)} } };
+          const area = (n) => ({
+            get: async (keys) => Object.fromEntries([].concat(keys).filter((k) => k in stores[n]).map((k) => [k, stores[n][k]])),
+            set: async (v) => { Object.assign(stores[n], v); },
+          });
+          window.chrome = { storage: { sync: area('sync'), local: area('local') },
+                            tabs: { query: async () => [{ url: 'https://${SITE}/science/observatory' }] } };
+        })();`;
+        fetch('/build/popup/popup.html')
+          .then((r) => r.text())
+          .then((page) => {
+            // no transitions: a still capture must show the end state (e.g. the tab highlight)
+            page = page.replace('<head>', `<head><base href="/build/popup/"><style>*,*::before,*::after{transition:none!important}</style><script>${stub}<\/script>`);
+            const doc = frame.contentDocument;
+            doc.open();
+            doc.write(page);
+            doc.close();
+            if (tab === 'sites') setTimeout(() => doc.getElementById('tab-sites')?.click(), 400);
+          });
+      }
+
+      function text({ x, y, w, title, sub, lcd }) {
+        html(`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">
+          <h1>${title}</h1><p class="sub">${sub}</p>${lcd ? `<div class="lcd">${lcd}</div>` : ''}</div>`);
+      }
+
+      html(`<div class="brand"><img src="${icon}" alt="">AdsToArt</div>`);
+
+      if (shot === '1') {
+        html(`<h1 style="position:absolute;left:60px;top:112px">Ads become <em>art</em></h1>`);
+        html(`<p class="sub" style="position:absolute;left:60px;top:186px;margin:0">Every banner on the page turns into a painting, a galaxy or a cat.</p>`);
+        win({ x: 60, y: 262, w: 565, h: 490, q: '' });
+        win({ x: 655, y: 262, w: 565, h: 490, q: 'art=1&set=set_painting', extOn: true });
+        html(`<span class="chip dark" style="left:76px;top:694px">Before</span>`);
+        html(`<span class="chip yellow" style="left:671px;top:694px">After</span>`);
+      } else if (shot === '2') {
+        text({ x: 60, y: 150, w: 330, title: 'Fits every<br><em>ad slot</em>', sub: 'Leaderboards, sidebars, skyscrapers, in-article banners. Smart cropping, no empty bars.', lcd: 'ANY SIZE' });
+        win({ x: 420, y: 50, w: 800, h: 700, q: 'art=1&set=set_city&labels=1&scroll=150', extOn: true });
+      } else if (shot === '3') {
+        text({ x: 60, y: 150, w: 330, title: 'Pick your <em>theme</em>', sub: 'Space, cats, paintings, pixel art, flowers, movies, animals, night city. Switches live on every tab.', lcd: '8 ART SETS' });
+        win({ x: 420, y: 50, w: 800, h: 700, q: 'art=1&set=set_cats&scroll=60', extOn: true });
+        popup({ x: 840, y: 100, set: 'set_cats' });
+      } else if (shot === '4') {
+        text({ x: 60, y: 150, w: 330, title: 'Pause any site in <em>one click</em>', sub: 'Want to support a site? Pause AdsToArt there and its ads come back. Resume anytime.', lcd: 'NO DATA COLLECTED' });
+        win({ x: 420, y: 50, w: 800, h: 700, q: 'scroll=60', extOn: true });
+        popup({ x: 840, y: 100, set: 'set_space', whitelist: [SITE], tab: 'sites' });
+      } else if (shot === 'tile') {
+        document.body.classList.add('tile');
+        html(`<h1>Ads<br>become<br><em>art</em></h1>`);
+        html(`<div class="lcd">8 ART SETS</div>`);
+        html(`<div class="stack">
+          <img src="/images/set_space/ratio_2_1_v2.webp" style="left:62px;top:4px;transform:rotate(9deg)">
+          <img src="/images/set_cats/ratio_2_1_v1.webp" style="left:0;top:48px;transform:rotate(-8deg)">
+          <img src="/images/set_painting/ratio_2_1_v1.webp" style="left:34px;top:26px;transform:rotate(1deg)">
+        </div>`);
+      }
+    </script>
+  </body>
+</html>
