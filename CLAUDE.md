@@ -147,7 +147,8 @@ npm run build         # development build (source maps)
 npm run build:prod    # production build (minified)
 npm run images        # regenerate images/ from assets/sets/
 npm run package       # prod build + dist/adstoart-<version>.zip for the Web Store
-npm run release:patch # bumps patch version + prod build
+npm run release       # bump patch (or `-- minor`), zip, submit to Web Store, commit + tag
+npm run release:dry   # build + zip, only checks Web Store credentials (.env.submit, git-ignored)
 ```
 
 Webpack entries: content, background and both popup scripts are bundled (they share `defaultWhiteList.js`).  
