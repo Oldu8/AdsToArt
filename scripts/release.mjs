@@ -40,10 +40,12 @@ if (!dryRun) {
   const [maj, min, pat] = version.split('.').map(Number);
   version =
     bump === 'major' ? `${maj + 1}.0.0` : bump === 'minor' ? `${maj}.${min + 1}.0` : `${maj}.${min}.${pat + 1}`;
+  // replace only the version line, so the files keep their hand formatting
   for (const f of ['manifest.json', 'package.json']) {
-    const json = readJson(f);
-    json.version = version;
-    writeFileSync(f, JSON.stringify(json, null, 2) + '\n');
+    const src = readFileSync(f, 'utf8');
+    const out = src.replace(/("version":\s*")[^"]+(")/, `$1${version}$2`);
+    if (out === src) fail(`no version field in ${f}`);
+    writeFileSync(f, out);
   }
   run('npm install --package-lock-only --silent');
   console.log(`→ version ${version}`);
