@@ -2,6 +2,7 @@ import {
   WHITELIST,
   normalizeDomain,
 } from './content_script/defaultWhiteList.js';
+import { PAGE_EVENTS, countReplaced, dailyPing, track } from './analytics.js';
 
 const AD_RULESET_ID = 'ad_blocking_rules';
 // Dynamic rule that switches network blocking off on whitelisted sites.
@@ -49,8 +50,26 @@ async function syncAll() {
   await Promise.all([applyBlocking(enabled), applyWhitelist(whitelist)]);
 }
 
-chrome.runtime.onInstalled.addListener(syncAll);
-chrome.runtime.onStartup.addListener(syncAll);
+chrome.runtime.onInstalled.addListener((details) => {
+  syncAll();
+  if (details.reason === 'install') track('install');
+  if (details.reason === 'update') track('update', { previous_version: details.previousVersion });
+  dailyPing();
+});
+chrome.runtime.onStartup.addListener(() => {
+  syncAll();
+  dailyPing();
+});
+
+// Pages report how many ads they replaced; the popup reports its events.
+// Any message also wakes the worker, which is when the daily ping is due.
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type === 'aa:replaced') countReplaced(message.count);
+  if (message?.type === 'aa:track' && PAGE_EVENTS.has(message.name)) {
+    track(message.name, message.params);
+  }
+  dailyPing();
+});
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && 'enabled' in changes) {

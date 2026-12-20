@@ -15,3 +15,6 @@
 
 # Web Store API credentials (npm run release)
 .env.submit
+
+# GA4 Measurement Protocol credentials (GA_MEASUREMENT_ID, GA_API_SECRET)
+.env.analytics

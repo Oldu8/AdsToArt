@@ -4,7 +4,10 @@
 
 **AdsToArt** is a Chrome extension (Manifest v3) that replaces detected advertisement elements on web pages with curated artwork images. Users choose a visual theme (Space, Cats, Flowers, Pixel Art, Paintings, Movies, Animals, Night City) and can whitelist domains where ads should be left alone.
 
-The extension operates entirely client-side. No external API calls. No telemetry. The only remote I/O is Chrome's built-in `storage.sync` (user settings across devices) and `storage.local` (whitelist).
+The extension operates client-side. Remote I/O: Chrome's built-in `storage.sync` (user settings across devices), `storage.local` (whitelist),
+and anonymous usage stats to GA4 via Measurement Protocol ([src/analytics.js](src/analytics.js), background only, see PRIVACY.md).
+Never send URLs, domains or page content. Opt-out: `storage.sync.analytics === false` (popup ⓘ panel).
+Credentials: `.env.analytics` (GA_MEASUREMENT_ID, GA_API_SECRET, git-ignored) → webpack DefinePlugin; without them nothing is sent.
 
 ---
 
@@ -13,7 +16,8 @@ The extension operates entirely client-side. No external API calls. No telemetry
 ```
 src/
   content.js                     # Content script entry point — injected into every page
-  background.js                  # Service worker (minimal; logs install event)
+  background.js                  # Service worker: DNR ruleset/whitelist sync, routes stats events
+  analytics.js                   # GA4 Measurement Protocol: install/update, daily_active, popup events
   content_script/
     adSelectors.js               # ~60 CSS selectors for detecting ad elements
     adProcessor.js               # Detection pipeline: batching, measuring, dedup, apply

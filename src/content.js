@@ -14,6 +14,24 @@ const inlineSelector = inlineAdSelectors.join(',');
 const overlaySelector = overlayAdSelectors.join(',');
 
 let processor = null;
+
+// Count replaced ads and tell the background once things settle (a number
+// only: no URL or domain). Used for the anonymous daily stats.
+let replacedCount = 0;
+let reportTimer = null;
+function onReplace() {
+  replacedCount++;
+  clearTimeout(reportTimer);
+  reportTimer = setTimeout(() => {
+    const count = replacedCount;
+    replacedCount = 0;
+    try {
+      chrome.runtime.sendMessage({ type: 'aa:replaced', count }).catch(() => {});
+    } catch {
+      // Extension reloaded while the page stayed open.
+    }
+  }, 3000);
+}
 let earlyStyle = null;
 
 // Injected at document_start, before the page paints: overlay ads never
@@ -46,7 +64,7 @@ function onDomReady(callback) {
 function enable(setName) {
   injectStyle();
   if (!processor) {
-    processor = createAdProcessor({ inlineSelector, overlaySelector, setName });
+    processor = createAdProcessor({ inlineSelector, overlaySelector, setName, onReplace });
   } else {
     processor.setSet(setName);
   }
