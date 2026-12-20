@@ -48,6 +48,10 @@ if (!dryRun) {
   const [maj, min, pat] = version.split('.').map(Number);
   version =
     bump === 'major' ? `${maj + 1}.0.0` : bump === 'minor' ? `${maj}.${min + 1}.0` : `${maj}.${min}.${pat + 1}`;
+  // the tag must be free before anything is uploaded, or the Store gets a version git can't record
+  git('fetch -q --tags origin');
+  if (git(`tag -l v${version}`))
+    fail(`tag v${version} already exists — that version was released already (is a version-bump PR unmerged?)`);
   // replace only the version line, so the files keep their hand formatting
   for (const f of ['manifest.json', 'package.json']) {
     const src = readFileSync(f, 'utf8');
