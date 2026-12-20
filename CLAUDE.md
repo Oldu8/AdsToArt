@@ -128,7 +128,7 @@ add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resou
 
 [src/popup/](src/popup/) — one bundled module `popup.js` (imports `defaultWhiteList.js`), `popup.html`, `index.css`.
 Design: space-age instrument. Palette graphite #2B2D31 (text, display) / silver #D9DADC (shell) /
-yellow #FFC93C (anything on or pressed); orange = paused. Mockups that led here: `design/*.html`.
+yellow #FFC93C (anything on or pressed); orange = paused.
 Fonts: Archivo variable (wdth 62–125%) for UI, Doto (dot matrix) for the display; both copied from
 `@fontsource-variable/*` into `build/popup/fonts/` by webpack.
 Chrome caps popups at 800×600 — keep total height under ~580px (now ~508).
