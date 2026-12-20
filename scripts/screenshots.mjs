@@ -30,7 +30,7 @@ const SHOTS = [
 execSync('npm run build --silent', { cwd: root, stdio: 'inherit' });
 
 // static server for the folders the frames need (not the repo root: no dotfiles)
-const SERVED = ['build/', 'store/', 'images/', 'icons/', 'assets/sets/'];
+const SERVED = ['build/', 'store/', 'images/', 'icons/'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 const server = createServer((req, res) => {
@@ -55,13 +55,14 @@ try {
     // async: a sync call would block this process's own HTTP server
     await promisify(execFile)(chrome, [
       '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--mute-audio',
-      '--force-device-scale-factor=1', `--window-size=${w},${h}`,
+      // rendered at 2x and downscaled: crisp text and edges at the Store's exact size
+      '--force-device-scale-factor=2', `--window-size=${w},${h}`,
       // lets the content script, image loads and fade-ins finish before the capture
       '--virtual-time-budget=8000',
       `--screenshot=${raw}`, `${base}/store/frames.html?shot=${shot}`,
     ], { timeout: 60000 });
     // Web Store wants 24-bit images without alpha, at the exact size
-    await sharp(raw).resize(w, h, { fit: 'cover', position: 'top' }).removeAlpha().png().toFile(path.join(outDir, `${name}.png`));
+    await sharp(raw).resize(w, h, { kernel: 'lanczos3' }).removeAlpha().png().toFile(path.join(outDir, `${name}.png`));
     rmSync(raw);
     console.log(`✔ store/screenshots/${name}.png`);
   }

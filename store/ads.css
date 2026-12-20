@@ -1,0 +1,22 @@
+/* Fake ad creatives for store/*.html: loud on purpose. */
+.ad { overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: Impact, 'Arial Black', sans-serif; text-transform: uppercase; text-align: center; color: #fff; position: relative; }
+.ad::before { content: 'Ad'; position: absolute; top: 3px; right: 4px; font: 10px system-ui, sans-serif; background: #fff; color: #555; padding: 0 4px; border-radius: 2px; text-transform: none; }
+.ad b { display: block; }
+.ad .btn { font: 700 13px system-ui, sans-serif; background: #ffeb3b; color: #c62828; padding: 8px 14px; border-radius: 4px; }
+.ad-sale { background: repeating-linear-gradient(-45deg, #e53935 0 18px, #c62828 18px 36px); }
+.ad-sale b { font-size: 40px; text-shadow: 3px 3px 0 #7f0000; }
+.ad-win { background: radial-gradient(circle at 30% 40%, #00e5ff, #2962ff 60%, #1a237e); flex-direction: column; font-size: 30px; }
+.ad-win b { font-size: 44px; color: #ffeb3b; text-shadow: 3px 3px 0 #1a237e; }
+.ad-slim { background: linear-gradient(90deg, #00c853, #64dd17); color: #0b3d0b; font-size: 22px; }
+.ad-pc { background: #222; color: #ff1744; flex-direction: column; font-size: 26px; border: 4px solid #ff1744; }
+.ad-pc small { color: #fff; font: 14px system-ui, sans-serif; text-transform: none; }
+.ad-tall { background: linear-gradient(180deg, #ff6d00, #ff1744 50%, #aa00ff); flex-direction: column; font-size: 34px; line-height: 1.05; padding: 20px; }
+.ad-tall b { font-size: 64px; color: #ffeb3b; }
+
+.size-tag { position: absolute; top: 8px; left: 8px; z-index: 2147483647; font: 700 13px/1 system-ui, sans-serif; background: #ffc93c; color: #2b2d31; padding: 6px 9px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.25); pointer-events: none; }
+
+.ad-win.big { font-size: 40px; gap: 18px; }
+.ad-win.big b { font-size: 64px; }
+.ad-win.big .btn { font-size: 18px; padding: 12px 22px; }
+.ad-sale.box { flex-direction: column; gap: 10px; }
+.ad-sale.box b { font-size: 54px; line-height: 1; }

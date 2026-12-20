@@ -5,10 +5,10 @@
     <title>AdsToArt — Store frames</title>
     <!--
       Chrome Web Store screenshots (1280×800) and promo tile (440×280).
-      ?shot=1|2|3|4|tile — rendered by scripts/screenshots.mjs, or open by hand at
-      http://localhost:8765/store/frames.html?shot=1 (serve the repo root, after npm run build).
-      The site inside is store/site.html running the real content bundle; the popup is
-      the real build/popup/popup.html with a stubbed chrome API.
+      ?shot=1|2|3|4|tile — rendered at 2x and downscaled by scripts/screenshots.mjs (npm run screenshots).
+      By hand: serve the repo root after npm run build, open /store/frames.html?shot=1.
+      Pages inside run the real content bundle (store/stub.js); the popup is the real build/popup.
+      Art is shown at 1:1 (slot sizes match images/catalog.json), never upscaled.
     -->
     <style>
       @font-face {
@@ -24,12 +24,7 @@
         font-weight: 100 900;
         font-display: block;
       }
-      :root {
-        --graphite: #2b2d31;
-        --silver: #d9dadc;
-        --yellow: #ffc93c;
-        --ink-2: #5e6168;
-      }
+      :root { --graphite: #2b2d31; --silver: #d9dadc; --yellow: #ffc93c; --ink-2: #5e6168; }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
       body {
@@ -39,17 +34,19 @@
       }
       body::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 6px; background: var(--yellow); }
 
-      .brand { position: absolute; left: 60px; top: 50px; display: flex; align-items: center; gap: 12px;
-        font-weight: 800; font-stretch: 112%; font-size: 22px; letter-spacing: 0.2px; }
-      .brand img { width: 36px; height: 36px; }
-      h1 { margin: 0; font-weight: 900; font-stretch: 115%; font-size: 64px; line-height: 0.98; letter-spacing: -1px; }
-      h1 em { font-style: normal; background: var(--yellow); padding: 0 10px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-      .sub { margin: 22px 0 0; font-size: 22px; line-height: 1.4; font-stretch: 100%; color: var(--ink-2); font-weight: 500; }
-      .lcd { display: inline-block; margin-top: 28px; font-family: 'Doto', monospace; font-weight: 800; font-size: 22px;
-        background: var(--graphite); color: var(--yellow); padding: 10px 16px; border-radius: 8px; letter-spacing: 1px; }
+      h1 { margin: 0; font-weight: 900; font-stretch: 115%; font-size: 62px; line-height: 1; letter-spacing: -1px; }
+      h1 em { font-style: normal; background: var(--yellow); padding: 0 10px; border-radius: 6px;
+        box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+      .sub { margin: 16px 0 0; font-size: 22px; line-height: 1.4; color: var(--ink-2); font-weight: 500; }
+      .center { position: absolute; left: 0; right: 0; text-align: center; }
+      .col { position: absolute; left: 70px; width: 400px; }
+      .checks { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 14px; }
+      .checks li { display: flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 700; font-stretch: 105%; }
+      .checks li::before { content: '✓'; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--graphite); color: var(--yellow); font-size: 17px; font-weight: 900; }
 
       /* browser window mock */
-      .win { position: absolute; background: #fff; border-radius: 14px; overflow: hidden;
+      .win { position: absolute; background: #f6f5f2; border-radius: 14px; overflow: hidden;
         box-shadow: 0 30px 60px -20px rgba(20, 22, 26, 0.45), 0 0 0 1px rgba(20, 22, 26, 0.12); }
       .bar { height: 44px; background: var(--graphite); display: flex; align-items: center; gap: 8px; padding: 0 14px; }
       .bar i { width: 12px; height: 12px; border-radius: 50%; background: #5e6168; }
@@ -59,24 +56,34 @@
       .ext { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; }
       .ext img { width: 20px; height: 20px; }
       .ext.on { background: #4a4d54; box-shadow: inset 0 0 0 2px var(--yellow); }
-      .view { position: relative; overflow: hidden; background: #f6f5f2; }
-      .view iframe { border: 0; width: 1280px; transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+      .view { position: relative; overflow: hidden; }
+      .view iframe { border: 0; position: absolute; top: 0; transform-origin: 0 0; }
 
-      .chip { position: absolute; z-index: 3; font-weight: 800; font-stretch: 112%; font-size: 15px; letter-spacing: 1.5px;
-        text-transform: uppercase; padding: 8px 14px; border-radius: 6px; }
+      .chip { position: absolute; z-index: 3; font-weight: 800; font-stretch: 112%; font-size: 16px; letter-spacing: 1.5px;
+        text-transform: uppercase; padding: 9px 16px; border-radius: 8px; box-shadow: 0 6px 14px -6px rgba(20,22,26,.5); }
       .chip.dark { background: var(--graphite); color: var(--silver); }
       .chip.yellow { background: var(--yellow); color: var(--graphite); }
+      .arrow { position: absolute; z-index: 3; width: 64px; height: 64px; border-radius: 50%; background: var(--yellow);
+        display: grid; place-items: center; font-size: 34px; font-weight: 900; box-shadow: 0 10px 24px -8px rgba(20,22,26,.6), 0 0 0 6px #eceded; }
 
-      .popup { position: absolute; z-index: 4; width: 360px; height: 508px; border: 0; border-radius: 10px;
-        box-shadow: 0 24px 50px -12px rgba(20, 22, 26, 0.55), 0 0 0 1px rgba(20, 22, 26, 0.2); background: var(--silver); }
+      .popwrap { position: absolute; z-index: 4; width: 360px; height: 508px; transform-origin: 0 0; border-radius: 10px;
+        box-shadow: 0 30px 60px -14px rgba(20, 22, 26, 0.6), 0 0 0 1px rgba(20, 22, 26, 0.2); overflow: hidden; }
+      .popwrap iframe { border: 0; width: 360px; height: 508px; display: block; background: var(--silver); }
+
+      .sample { position: absolute; width: 230px; height: 460px; border-radius: 12px; overflow: hidden;
+        box-shadow: 0 24px 44px -16px rgba(20, 22, 26, 0.6), 0 0 0 4px #fff; }
+      .sample img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .sample span { position: absolute; left: 12px; bottom: 12px; font-weight: 800; font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+        background: var(--graphite); color: var(--yellow); padding: 6px 10px; border-radius: 6px; }
 
       /* tile 440×280 */
       body.tile { width: 440px; height: 280px; }
       body.tile::before { left: 10px; width: 4px; }
-      .tile .brand { left: 32px; top: 28px; font-size: 18px; }
+      .tile .brand { position: absolute; left: 32px; top: 28px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-stretch: 112%; font-size: 18px; }
       .tile .brand img { width: 28px; height: 28px; }
       .tile h1 { position: absolute; left: 32px; top: 74px; font-size: 36px; }
-      .tile .lcd { position: absolute; left: 32px; bottom: 28px; font-size: 14px; padding: 7px 11px; margin: 0; }
+      .tile .lcd { position: absolute; left: 32px; bottom: 28px; font-family: 'Doto', monospace; font-weight: 800; font-size: 14px;
+        background: var(--graphite); color: var(--yellow); padding: 7px 11px; border-radius: 8px; letter-spacing: 1px; }
       .stack { position: absolute; left: 262px; top: 40px; width: 170px; height: 210px; }
       .stack img { position: absolute; width: 104px; height: 150px; object-fit: cover; border-radius: 8px;
         box-shadow: 0 14px 28px -10px rgba(20, 22, 26, 0.55), 0 0 0 3px #fff; }
@@ -87,29 +94,28 @@
       const shot = new URLSearchParams(location.search).get('shot') || '1';
       const SITE = 'themeridian.news';
       const icon = '/icons/icon128.png';
-
-      const site = (q) => `/store/site.html?${q}`;
       const html = (s) => document.body.insertAdjacentHTML('beforeend', s);
 
-      // browser window with the site scaled to `w` wide, `h` tall overall
-      function win({ x, y, w, h, q, extOn = false }) {
-        const s = w / 1280;
+      // browser window; the page inside is 1:1 unless `scale` is given, `ox` shifts it left
+      function win({ x, y, w, h, src, pageW = 1280, scale = 1, ox = 0, extOn = true }) {
         const viewH = h - 44;
         html(`<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">
           <div class="bar"><i></i><i></i><i></i><div class="url">${SITE}/science/observatory</div>
             <div class="ext ${extOn ? 'on' : ''}"><img src="${icon}" alt=""></div></div>
           <div class="view" style="height:${viewH}px">
-            <iframe src="${site(q)}" style="height:${Math.ceil(viewH / s)}px;transform:scale(${s})" scrolling="no"></iframe>
+            <iframe src="${src}" scrolling="no"
+              style="left:${-ox}px;width:${pageW}px;height:${Math.ceil(viewH / scale)}px;transform:scale(${scale})"></iframe>
           </div></div>`);
       }
 
-      // the real popup, stubbed: same approach as test/popup.html
-      function popup({ x, y, set = 'set_space', whitelist = [], tab = 'sets' }) {
+      // the real popup with a stubbed chrome API (same approach as test/popup.html)
+      function popup({ x, y, scale = 1.3, set, whitelist = [], tab = 'sets' }) {
+        const wrap = document.createElement('div');
+        wrap.className = 'popwrap';
+        Object.assign(wrap.style, { left: x + 'px', top: y + 'px', transform: `scale(${scale})` });
         const frame = document.createElement('iframe');
-        frame.className = 'popup';
-        frame.style.left = x + 'px';
-        frame.style.top = y + 'px';
-        document.body.appendChild(frame);
+        wrap.appendChild(frame);
+        document.body.appendChild(wrap);
         const stub = `(() => {
           const stores = { sync: { enabled: true, selectedSet: ${JSON.stringify(set)} },
                            local: { whitelist: ${JSON.stringify(whitelist)} } };
@@ -133,33 +139,34 @@
           });
       }
 
-      function text({ x, y, w, title, sub, lcd }) {
-        html(`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">
-          <h1>${title}</h1><p class="sub">${sub}</p>${lcd ? `<div class="lcd">${lcd}</div>` : ''}</div>`);
-      }
-
-      html(`<div class="brand"><img src="${icon}" alt="">AdsToArt</div>`);
-
       if (shot === '1') {
-        html(`<h1 style="position:absolute;left:60px;top:112px">Ads become <em>art</em></h1>`);
-        html(`<p class="sub" style="position:absolute;left:60px;top:186px;margin:0">Every banner on the page turns into a painting, a galaxy or a cat.</p>`);
-        win({ x: 60, y: 262, w: 565, h: 490, q: '' });
-        win({ x: 655, y: 262, w: 565, h: 490, q: 'art=1&set=set_painting', extOn: true });
-        html(`<span class="chip dark" style="left:76px;top:694px">Before</span>`);
-        html(`<span class="chip yellow" style="left:671px;top:694px">After</span>`);
+        html(`<div class="center" style="top:38px"><h1>Turn ads into <em>art</em></h1>
+          <p class="sub">Every banner on the page becomes a painting, a galaxy or a cat.</p></div>`);
+        win({ x: 70, y: 178, w: 540, h: 596, src: '/store/card.html', pageW: 540, extOn: false });
+        win({ x: 670, y: 178, w: 540, h: 596, src: '/store/card.html?art=1&set=set_painting&seed=3', pageW: 540 });
+        html(`<span class="chip dark" style="left:94px;top:160px">Before</span>`);
+        html(`<span class="chip yellow" style="left:694px;top:160px">With AdsToArt</span>`);
+        html(`<div class="arrow" style="left:608px;top:446px">→</div>`);
       } else if (shot === '2') {
-        text({ x: 60, y: 150, w: 330, title: 'Fits every<br><em>ad slot</em>', sub: 'Leaderboards, sidebars, skyscrapers, in-article banners. Smart cropping, no empty bars.', lcd: 'ANY SIZE' });
-        win({ x: 420, y: 50, w: 800, h: 700, q: 'art=1&set=set_city&labels=1&scroll=150', extOn: true });
+        html(`<div class="center" style="top:38px"><h1>Fits every <em>ad slot</em></h1>
+          <p class="sub">Leaderboards, skyscrapers, in-article boxes. Cropped to fit, never stretched.</p></div>`);
+        win({ x: 50, y: 178, w: 1180, h: 596, src: '/store/site.html?art=1&set=set_space&seed=5&labels=1&scroll=96', ox: 50 });
       } else if (shot === '3') {
-        text({ x: 60, y: 150, w: 330, title: 'Pick your <em>theme</em>', sub: 'Space, cats, paintings, pixel art, flowers, movies, animals, night city. Switches live on every tab.', lcd: '8 ART SETS' });
-        win({ x: 420, y: 50, w: 800, h: 700, q: 'art=1&set=set_cats&scroll=60', extOn: true });
-        popup({ x: 840, y: 100, set: 'set_cats' });
+        html(`<div class="col" style="top:150px"><h1>Pick your<br><em>theme</em></h1>
+          <p class="sub">Eight art sets. Switch in one click, every open tab updates instantly.</p>
+          <ul class="checks"><li>Cats, Space, Paintings</li><li>Pixel art, Flowers, Movies</li><li>Animals, Night city</li></ul></div>`);
+        html(`<div class="sample" style="left:1000px;top:250px;transform:rotate(6deg)"><img src="/images/set_space/ratio_2_1_v2.webp"><span>Space</span></div>`);
+        html(`<div class="sample" style="left:960px;top:150px;transform:rotate(-3deg)"><img src="/images/set_painting/ratio_2_1_v1.webp"><span>Paintings</span></div>`);
+        popup({ x: 500, y: 70, scale: 1.3, set: 'set_cats' });
       } else if (shot === '4') {
-        text({ x: 60, y: 150, w: 330, title: 'Pause any site in <em>one click</em>', sub: 'Want to support a site? Pause AdsToArt there and its ads come back. Resume anytime.', lcd: 'NO DATA COLLECTED' });
-        win({ x: 420, y: 50, w: 800, h: 700, q: 'scroll=60', extOn: true });
-        popup({ x: 840, y: 100, set: 'set_space', whitelist: [SITE], tab: 'sites' });
+        html(`<div class="col" style="top:120px"><h1>Pause any site in <em>one click</em></h1>
+          <p class="sub">Want to support a site? Pause AdsToArt there and its ads come back.</p>
+          <ul class="checks"><li>No tracking, no analytics</li><li>No data leaves your browser</li><li>Free, no account needed</li></ul></div>`);
+        win({ x: 520, y: 50, w: 710, h: 700, src: '/store/site.html?scroll=40', extOn: true });
+        popup({ x: 730, y: 92, scale: 1.25, set: 'set_space', whitelist: [SITE], tab: 'sites' });
       } else if (shot === 'tile') {
         document.body.classList.add('tile');
+        html(`<div class="brand"><img src="${icon}" alt="">AdsToArt</div>`);
         html(`<h1>Ads<br>become<br><em>art</em></h1>`);
         html(`<div class="lcd">8 ART SETS</div>`);
         html(`<div class="stack">
