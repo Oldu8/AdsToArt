@@ -17,6 +17,12 @@ const SETS = [
 ];
 
 const $ = (id) => document.getElementById(id);
+
+// Anonymous usage events go through the background (it alone sends them,
+// and only if the user left "Share anonymous usage stats" on).
+function track(name, params) {
+  chrome.runtime?.sendMessage?.({ type: 'aa:track', name, params })?.catch(() => {});
+}
 const imageUrl = (setId, file) => `../../images/${setId}/${file}`;
 
 const state = {
@@ -172,6 +178,7 @@ function selectSet(setId) {
   state.setId = setId;
   renderSelection(true);
   chrome.storage.sync.set({ selectedSet: setId });
+  track('set_select', { set: setId });
 }
 
 function saveWhitelist(next) {
@@ -198,8 +205,10 @@ function toggleThisSite() {
     saveWhitelist(
       state.whitelist.filter((d) => !isHostWhitelisted(state.tabDomain, [d]))
     );
+    track('site_resume');
   } else {
     addSite(state.tabDomain);
+    track('site_pause');
   }
 }
 
@@ -209,6 +218,11 @@ $('toggle').addEventListener('change', (event) => {
   state.enabled = event.target.checked;
   renderStatus();
   chrome.storage.sync.set({ enabled: state.enabled });
+  track('toggle', { enabled: state.enabled ? 'on' : 'off' });
+});
+
+$('stats').addEventListener('change', (event) => {
+  chrome.storage.sync.set({ analytics: event.target.checked });
 });
 
 $('site-action').addEventListener('click', toggleThisSite);
@@ -280,7 +294,7 @@ async function init() {
   renderRivets();
   renderSets();
   const [sync, local, tabsList] = await Promise.all([
-    chrome.storage.sync.get(['enabled', 'selectedSet']),
+    chrome.storage.sync.get(['enabled', 'selectedSet', 'analytics']),
     chrome.storage.local.get(['whitelist']),
     chrome.tabs.query({ active: true, currentWindow: true }),
   ]);
@@ -289,9 +303,11 @@ async function init() {
     ? sync.selectedSet
     : DEFAULT_SET;
   state.whitelist = local.whitelist || [];
+  $('stats').checked = sync.analytics !== false;
   const url = tabsList[0]?.url || '';
   state.tabDomain = /^https?:/.test(url) ? normalizeDomain(url) : '';
   render();
+  track('popup_open');
 }
 
 init();

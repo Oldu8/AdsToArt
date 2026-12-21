@@ -207,6 +207,21 @@ input {
   margin-top: 6px;
 }
 
+.stats-opt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--groove);
+  cursor: pointer;
+}
+
+.stats-opt input {
+  margin: 2px 0 0;
+  accent-color: var(--graphite);
+}
+
 /* ---------- hero: porthole + display + rocker ---------- */
 
 .hero {

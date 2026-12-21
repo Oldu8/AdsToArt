@@ -43,7 +43,7 @@ function isNear(a, b) {
   );
 }
 
-export function createAdProcessor({ inlineSelector, overlaySelector, setName }) {
+export function createAdProcessor({ inlineSelector, overlaySelector, setName, onReplace }) {
   const anySelector = `${inlineSelector},${overlaySelector}`;
   let currentSet = setName;
   let running = false;
@@ -170,6 +170,7 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName }) 
     job.element.before(host);
     hideElement(job.element);
     frames.push(frame);
+    onReplace?.();
   }
 
   function flush() {

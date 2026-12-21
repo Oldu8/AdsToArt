@@ -1,5 +1,25 @@
 const path = require('path');
+const fs = require('fs');
+const webpack = require('webpack');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+
+// GA4 credentials for anonymous stats: .env.analytics (git-ignored) or the
+// environment. Without them the build simply sends nothing.
+function analyticsEnv() {
+  const file = path.resolve(__dirname, '.env.analytics');
+  const vars = {};
+  if (fs.existsSync(file)) {
+    for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+      const match = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+      if (match) vars[match[1]] = match[2].replace(/^['"]|['"]$/g, '');
+    }
+  }
+  const pick = (key) => process.env[key] || vars[key] || '';
+  return {
+    'process.env.GA_MEASUREMENT_ID': JSON.stringify(pick('GA_MEASUREMENT_ID')),
+    'process.env.GA_API_SECRET': JSON.stringify(pick('GA_API_SECRET')),
+  };
+}
 
 module.exports = (env, argv) => {
   const mode = argv?.mode || env?.mode || 'production';
@@ -33,6 +53,7 @@ module.exports = (env, argv) => {
       ],
     },
     plugins: [
+      new webpack.DefinePlugin(analyticsEnv()),
       new CopyWebpackPlugin({
         patterns: [
           { from: 'src/popup/index.css', to: 'popup/index.css' },
