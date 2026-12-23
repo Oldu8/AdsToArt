@@ -7,7 +7,8 @@
 //
 // Output (committed, loaded by the extension):
 //   images/<set>/<name>.webp
-//   images/catalog.json   { "<set>": { pixelated, images: [{ file, w, h }] } }
+//   images/catalog.json   { "<set>": { pixelated, images: [{ file, w, h, art? }] } }
+//                         art: name of the master, links a picture to its quiz
 //
 // Optional assets/sets/<set>/set.json:
 //   { "webp": { ...sharp webp options }, "pixelated": true }
@@ -146,7 +147,7 @@ async function buildSet(setName) {
           webp,
           options
         );
-        return { file: outName, ...size };
+        return { file: outName, ...size, art: path.parse(file).name };
       })
     );
     entries.push(...cuts);

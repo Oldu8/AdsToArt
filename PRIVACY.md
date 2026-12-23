@@ -12,6 +12,7 @@ Everything it does on a page happens locally in your browser.
 - Your settings (chosen art set, on/off) in Chrome sync storage, and your list
   of paused sites in local storage. Chrome syncs settings between your own
   devices; AdsToArt has no server.
+- Your quiz answers, in local storage. They are never sent anywhere.
 
 ## Anonymous usage stats
 
