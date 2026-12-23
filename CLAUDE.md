@@ -109,7 +109,7 @@ Add new selectors to this array — the rest of the pipeline picks them up autom
 
 ```
 assets/sets/<set>/*.png            ready-made images (sources, not shipped)
-assets/sets/<set>/masters/*.jpg    optional large originals → cut into 13 slot
+assets/sets/<set>/masters/*.jpg    optional large originals → cut into 12 slot
                                    shapes (970x90 … 120x600) at up to 2x with
                                    saliency crop (sharp attention strategy)
 assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true }
@@ -127,7 +127,7 @@ larger → `fill` (whole image over a blurred copy, never empty bars).
 File names don't matter any more — sizes come from catalog.json. (Never name any file manifest.json inside the package — the Web Store rejects it.)
 
 Masters: downscale to max 3000px JPEG before committing, note source + licence in `assets/sets/CREDITS.md`,
-and check every crop by eye. Crops of one master count as one picture when avoiding repeats on a page.
+and check every crop by eye; fix bad ones per picture with `inset` / `skip` / `focus` in set.json (see build-images.mjs). Crops of one master count as one picture when avoiding repeats on a page.
 
 New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
 add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.
@@ -187,7 +187,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 | Issue | Location | Notes |
 |---|---|---|
-| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space has masters/ so far; add them per set for full 2x coverage |
+| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space and set_painting have masters/ so far; add them per set for full 2x coverage |
 | Turning the extension off doesn't restore already-replaced ads | `content.js` | Needs a page reload |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 

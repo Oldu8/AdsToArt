@@ -13,6 +13,11 @@
 //   { "webp": { ...sharp webp options }, "pixelated": true }
 //   e.g. pixel art needs { "nearLossless": true } — lossy WebP smears pixels,
 //   and "pixelated" makes the extension upscale with image-rendering: pixelated.
+//   "masters": { "<file name without extension>": {
+//      "inset": [top, right, bottom, left],   px to drop, e.g. a paper border
+//      "skip": ["r970x90"],                   shapes this picture doesn't suit
+//      "focus": { "r728x90": [0.5, 0.3] }     crop centre (0..1), when the
+//   } }                                       saliency crop cuts off a face
 //
 // Usage: npm run images            (all sets)
 //        npm run images -- set_cats (one set)
@@ -20,7 +25,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(
+  path.dirname(new URL(import.meta.url).pathname),
+  '..'
+);
 const SRC = path.join(ROOT, 'assets/sets');
 const OUT = path.join(ROOT, 'images');
 const QUALITY = 84;
@@ -34,7 +42,6 @@ export const TARGETS = [
   { key: 'r320x50', w: 320, h: 50 },
   { key: 'r970x250', w: 970, h: 250 },
   { key: 'r320x100', w: 320, h: 100 },
-  { key: 'r600x300', w: 600, h: 300 },
   { key: 'r640x360', w: 640, h: 360 },
   { key: 'r336x280', w: 336, h: 280 },
   { key: 'r300x300', w: 300, h: 300 },
@@ -61,20 +68,39 @@ async function readConfig(srcDir) {
 }
 
 async function convert(input, output, webp) {
-  const info = await sharp(input)
-    .webp(webp)
-    .toFile(output);
+  const info = await sharp(input).webp(webp).toFile(output);
   return { w: info.width, h: info.height };
 }
 
+const clamp = (value, max) => Math.round(Math.min(Math.max(value, 0), max));
+
 // Largest crop of the target ratio that fits in the master, capped at 2x.
-async function cutFromMaster(input, target, output, webp) {
+async function cutFromMaster(input, target, output, webp, options) {
   const meta = await sharp(input).metadata();
+  const [top, right, bottom, left] = options.inset ?? [0, 0, 0, 0];
+  const area = {
+    left,
+    top,
+    width: meta.width - left - right,
+    height: meta.height - top - bottom,
+  };
   const ratio = target.w / target.h;
-  const maxCropW = Math.min(meta.width, meta.height * ratio);
+  const maxCropW = Math.min(area.width, area.height * ratio);
   const width = Math.round(Math.min(target.w * 2, maxCropW));
   const height = Math.round(width / ratio);
+
+  const focus = options.focus?.[target.key];
+  if (focus) {
+    const cropW = Math.floor(maxCropW);
+    const cropH = Math.floor(maxCropW / ratio);
+    area.left += clamp(focus[0] * area.width - cropW / 2, area.width - cropW);
+    area.top += clamp(focus[1] * area.height - cropH / 2, area.height - cropH);
+    area.width = cropW;
+    area.height = cropH;
+  }
+
   const info = await sharp(input)
+    .extract(area)
     .resize(width, height, {
       fit: 'cover',
       position: sharp.strategy.attention,
@@ -96,23 +122,33 @@ async function buildSet(setName) {
 
   for (const file of await listImages(srcDir)) {
     const name = path.parse(file).name;
-    const size = await convert(path.join(srcDir, file), path.join(outDir, `${name}.webp`), webp);
+    const size = await convert(
+      path.join(srcDir, file),
+      path.join(outDir, `${name}.webp`),
+      webp
+    );
     // The thumbnail is for the popup only, not an ad replacement.
     if (name !== 'thumbnail') entries.push({ file: `${name}.webp`, ...size });
   }
 
   const masters = await listImages(path.join(srcDir, 'masters'));
   for (const [index, file] of masters.entries()) {
-    for (const target of TARGETS) {
-      const outName = `m${index + 1}_${target.key}.webp`;
-      const size = await cutFromMaster(
-        path.join(srcDir, 'masters', file),
-        target,
-        path.join(outDir, outName),
-        webp
-      );
-      entries.push({ file: outName, ...size });
-    }
+    const options = config.masters?.[path.parse(file).name] ?? {};
+    const targets = TARGETS.filter(({ key }) => !options.skip?.includes(key));
+    const cuts = await Promise.all(
+      targets.map(async (target) => {
+        const outName = `m${index + 1}_${target.key}.webp`;
+        const size = await cutFromMaster(
+          path.join(srcDir, 'masters', file),
+          target,
+          path.join(outDir, outName),
+          webp,
+          options
+        );
+        return { file: outName, ...size };
+      })
+    );
+    entries.push(...cuts);
   }
 
   return { pixelated: Boolean(config.pixelated), images: entries };
