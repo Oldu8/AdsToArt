@@ -3,6 +3,8 @@ import {
   isHostWhitelisted,
   normalizeDomain,
 } from '../content_script/defaultWhiteList.js';
+import quiz from '../quiz/questions.json';
+import { score } from '../quiz/quizLogic.js';
 
 const DEFAULT_SET = 'set_space';
 const SETS = [
@@ -165,6 +167,28 @@ function renderWhitelist() {
   $('whitelist-empty').hidden = state.whitelist.length > 0;
 }
 
+// Titles stay hidden until the artist question is answered, so the list gives nothing away.
+function renderQuiz(answers) {
+  const { right, wrong, paintings } = score(quiz, answers);
+  $('quiz-right').textContent = String(right);
+  $('quiz-wrong').textContent = String(wrong);
+  $('quiz-list').replaceChildren(
+    ...paintings.map(({ title, revealed, solved, total }) => {
+      const li = document.createElement('li');
+      li.classList.toggle('done', solved === total);
+      const name = document.createElement('span');
+      name.textContent = revealed ? title : 'Mystery picture';
+      name.title = name.textContent;
+      name.classList.toggle('muted', !revealed);
+      const count = document.createElement('b');
+      count.textContent = `${solved}/${total}`;
+      li.append(name, count);
+      return li;
+    })
+  );
+  $('quiz-empty').hidden = right + wrong > 0;
+}
+
 function render() {
   renderSelection(false);
   renderStatus();
@@ -225,6 +249,10 @@ $('stats').addEventListener('change', (event) => {
   chrome.storage.sync.set({ analytics: event.target.checked });
 });
 
+$('quiz-on').addEventListener('change', (event) => {
+  chrome.storage.sync.set({ quiz: event.target.checked });
+});
+
 $('site-action').addEventListener('click', toggleThisSite);
 
 $('add-form').addEventListener('submit', (event) => {
@@ -257,6 +285,7 @@ $('about-btn').addEventListener('click', (event) => {
 const tabs = [
   { tab: $('tab-sets'), panel: $('panel-sets'), key: 'sets' },
   { tab: $('tab-sites'), panel: $('panel-sites'), key: 'sites' },
+  { tab: $('tab-quiz'), panel: $('panel-quiz'), key: 'quiz' },
 ];
 
 function activateTab(key) {
@@ -294,8 +323,8 @@ async function init() {
   renderRivets();
   renderSets();
   const [sync, local, tabsList] = await Promise.all([
-    chrome.storage.sync.get(['enabled', 'selectedSet', 'analytics']),
-    chrome.storage.local.get(['whitelist']),
+    chrome.storage.sync.get(['enabled', 'selectedSet', 'analytics', 'quiz']),
+    chrome.storage.local.get(['whitelist', 'quiz']),
     chrome.tabs.query({ active: true, currentWindow: true }),
   ]);
   state.enabled = sync.enabled ?? true;
@@ -304,6 +333,8 @@ async function init() {
     : DEFAULT_SET;
   state.whitelist = local.whitelist || [];
   $('stats').checked = sync.analytics !== false;
+  $('quiz-on').checked = sync.quiz !== false;
+  renderQuiz(local.quiz || {});
   const url = tabsList[0]?.url || '';
   state.tabDomain = /^https?:/.test(url) ? normalizeDomain(url) : '';
   render();

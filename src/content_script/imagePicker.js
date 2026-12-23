@@ -24,7 +24,7 @@ export function getSet(setName) {
 }
 
 // Choose the best image of the set for a slot of width×height CSS px.
-// Returns { file, mode: 'cover' | 'fill', pixelated }.
+// Returns { file, art, mode: 'cover' | 'fill', pixelated }.
 export function pickImage(setName, width, height) {
   const set = getSet(setName);
   const target = Math.log(width / height);
@@ -47,6 +47,7 @@ export function pickImage(setName, width, height) {
 
   return {
     file: choice.image.file,
+    art: choice.image.art,
     mode: choice.distance <= COVER_LIMIT ? 'cover' : 'fill',
     pixelated: Boolean(set.pixelated),
   };

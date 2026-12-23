@@ -429,7 +429,7 @@ input {
 .tabs {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   margin-top: 14px;
   padding: 3px;
   border-radius: 10px;
@@ -459,7 +459,7 @@ input {
   top: 3px;
   bottom: 3px;
   left: 3px;
-  width: calc(50% - 3px);
+  width: calc((100% - 6px) / 3);
   border-radius: 7px;
   background: var(--key);
   box-shadow: 0 1px 0 var(--key-side), 0 1px 3px rgba(20, 24, 30, 0.15);
@@ -468,6 +468,10 @@ input {
 
 .tabs[data-active='sites'] .tab-thumb {
   transform: translateX(100%);
+}
+
+.tabs[data-active='quiz'] .tab-thumb {
+  transform: translateX(200%);
 }
 
 .panel {
@@ -657,6 +661,69 @@ input {
 .empty {
   margin: 4px 2px 0;
   font-size: 12px;
+}
+
+/* ---------- quiz ---------- */
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 12px;
+  border-radius: var(--r-part);
+  background: var(--key);
+  box-shadow: var(--raised);
+}
+
+.score b {
+  margin-right: 5px;
+  font-size: 18px;
+}
+
+.quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.quiz-opt input {
+  margin: 0;
+  accent-color: var(--graphite);
+}
+
+.quiz-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+  max-height: 128px;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.quiz-list li {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--recess);
+  font-size: 11.5px;
+}
+
+.quiz-list li.done {
+  background: var(--yellow);
+}
+
+.quiz-list span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---------- footer ---------- */

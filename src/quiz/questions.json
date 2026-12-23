@@ -1,0 +1,682 @@
+{
+ "great-wave": {
+  "title": "The Great Wave",
+  "artist": "Katsushika Hokusai",
+  "year": "1830–33",
+  "fact": "The Art Institute of Chicago owns three prints of it.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who made this picture?",
+    "options": [
+     "Hokusai",
+     "Hiroshige",
+     "Utamaro",
+     "Kuniyoshi"
+    ]
+   },
+   {
+    "id": "mountain",
+    "q": "Which mountain is behind the wave?",
+    "options": [
+     "Mount Fuji",
+     "Mount Aso",
+     "Mount Tate",
+     "Mount Haku"
+    ]
+   },
+   {
+    "id": "technique",
+    "q": "How was it made?",
+    "options": [
+     "Woodblock print",
+     "Oil on canvas",
+     "Watercolour",
+     "Etching"
+    ]
+   },
+   {
+    "id": "age",
+    "q": "How old was the artist when he began this series?",
+    "options": [
+     "70",
+     "25",
+     "40",
+     "55"
+    ]
+   },
+   {
+    "id": "pigment",
+    "q": "Which newly affordable colour did he use so much of?",
+    "options": [
+     "Berlin blue",
+     "Cadmium red",
+     "Emerald green",
+     "Lemon yellow"
+    ]
+   },
+   {
+    "id": "series",
+    "q": "How many views are in the title of the series?",
+    "options": [
+     "Thirty-six",
+     "Twelve",
+     "Twenty-four",
+     "Ninety-nine"
+    ]
+   }
+  ]
+ },
+ "grande-jatte": {
+  "title": "A Sunday on La Grande Jatte",
+  "artist": "Georges Seurat",
+  "year": "1884–86",
+  "fact": "Seurat came back to it two years later to add figures and sharpen outlines.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Georges Seurat",
+     "Claude Monet",
+     "Edgar Degas",
+     "Paul Cezanne"
+    ]
+   },
+   {
+    "id": "technique",
+    "q": "What is this dotted technique called?",
+    "options": [
+     "Pointillism",
+     "Cubism",
+     "Fresco",
+     "Collage"
+    ]
+   },
+   {
+    "id": "river",
+    "q": "Which river are they sitting by?",
+    "options": [
+     "The Seine",
+     "The Thames",
+     "The Rhine",
+     "The Danube"
+    ]
+   },
+   {
+    "id": "pet",
+    "q": "Which unusual pet is on a leash?",
+    "options": [
+     "A monkey",
+     "A parrot",
+     "A fox",
+     "A tortoise"
+    ]
+   },
+   {
+    "id": "film",
+    "q": "In which film does a character stare at this painting?",
+    "options": [
+     "Ferris Bueller's Day Off",
+     "Home Alone",
+     "Back to the Future",
+     "Ghostbusters"
+    ]
+   },
+   {
+    "id": "size",
+    "q": "How wide is the real painting?",
+    "options": [
+     "About 3 metres",
+     "About 30 cm",
+     "About 1 metre",
+     "About 10 metres"
+    ]
+   }
+  ]
+ },
+ "paris-street": {
+  "title": "Paris Street; Rainy Day",
+  "artist": "Gustave Caillebotte",
+  "year": "1877",
+  "fact": "It is the artist's largest and most ambitious work.",
+  "questions": [
+   {
+    "id": "city",
+    "q": "Which city is this?",
+    "options": [
+     "Paris",
+     "London",
+     "Vienna",
+     "Brussels"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Gustave Caillebotte",
+     "Vincent van Gogh",
+     "Georges Seurat",
+     "Paul Gauguin"
+    ]
+   },
+   {
+    "id": "rain",
+    "q": "How did the artist show the rain?",
+    "options": [
+     "Umbrellas and wet stones",
+     "Thousands of drops",
+     "A flash of lightning",
+     "A rainbow"
+    ]
+   },
+   {
+    "id": "invention",
+    "q": "Which new medium may have inspired the cropping?",
+    "options": [
+     "Photography",
+     "Cinema",
+     "Radio",
+     "Television"
+    ]
+   },
+   {
+    "id": "group",
+    "q": "Which group did he exhibit with?",
+    "options": [
+     "The Impressionists",
+     "The Surrealists",
+     "The Cubists",
+     "The Futurists"
+    ]
+   },
+   {
+    "id": "place",
+    "q": "Why did he know this crossing so well?",
+    "options": [
+     "He lived nearby",
+     "He was a policeman there",
+     "He had a shop there",
+     "He designed it"
+    ]
+   }
+  ]
+ },
+ "bedroom": {
+  "title": "The Bedroom",
+  "artist": "Vincent van Gogh",
+  "year": "1889",
+  "fact": "In a letter he listed its colours: chrome yellow bed, blood-red bedspread.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Whose bedroom is this?",
+    "options": [
+     "Vincent van Gogh",
+     "Claude Monet",
+     "Paul Cezanne",
+     "Edgar Degas"
+    ]
+   },
+   {
+    "id": "town",
+    "q": "In which town was this room?",
+    "options": [
+     "Arles",
+     "Paris",
+     "Nice",
+     "Lyon"
+    ]
+   },
+   {
+    "id": "house",
+    "q": "What was the house called?",
+    "options": [
+     "The Yellow House",
+     "The Blue House",
+     "The Red Mill",
+     "The White Villa"
+    ]
+   },
+   {
+    "id": "versions",
+    "q": "How many versions did he paint?",
+    "options": [
+     "Three",
+     "One",
+     "Seven",
+     "Twenty"
+    ]
+   },
+   {
+    "id": "gift",
+    "q": "Who was the smallest version for?",
+    "options": [
+     "His mother and sister",
+     "His doctor",
+     "His landlord",
+     "The mayor"
+    ]
+   },
+   {
+    "id": "mood",
+    "q": "What feeling did he want it to give?",
+    "options": [
+     "Rest and calm",
+     "Fear",
+     "Loneliness",
+     "Anger"
+    ]
+   }
+  ]
+ },
+ "van-gogh-self-portrait": {
+  "title": "Self-Portrait",
+  "artist": "Vincent van Gogh",
+  "year": "1887",
+  "fact": "It is small, and painted on board rather than canvas.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who is looking at you?",
+    "options": [
+     "Vincent van Gogh",
+     "Claude Monet",
+     "Auguste Renoir",
+     "Georges Seurat"
+    ]
+   },
+   {
+    "id": "city",
+    "q": "Where did he paint this?",
+    "options": [
+     "Paris",
+     "Amsterdam",
+     "London",
+     "Arles"
+    ]
+   },
+   {
+    "id": "count",
+    "q": "How many self-portraits did he paint in Paris?",
+    "options": [
+     "At least 24",
+     "Only 1",
+     "Exactly 5",
+     "Over 200"
+    ]
+   },
+   {
+    "id": "influence",
+    "q": "Whose dots inspired these brushstrokes?",
+    "options": [
+     "Georges Seurat",
+     "Leonardo da Vinci",
+     "Rembrandt",
+     "Francisco Goya"
+    ]
+   },
+   {
+    "id": "brother",
+    "q": "What was his brother, a picture dealer, called?",
+    "options": [
+     "Theo",
+     "Hans",
+     "Pieter",
+     "Willem"
+    ]
+   },
+   {
+    "id": "eyes",
+    "q": "What did he prefer painting to cathedrals?",
+    "options": [
+     "People's eyes",
+     "Horses",
+     "Clouds",
+     "Windmills"
+    ]
+   }
+  ]
+ },
+ "water-lilies": {
+  "title": "Water Lilies",
+  "artist": "Claude Monet",
+  "year": "1906",
+  "fact": "Studies of the canvas show many big changes made along the way.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Claude Monet",
+     "Vincent van Gogh",
+     "Edgar Degas",
+     "Paul Gauguin"
+    ]
+   },
+   {
+    "id": "place",
+    "q": "Where was this pond?",
+    "options": [
+     "His garden in Giverny",
+     "A park in London",
+     "The palace of Versailles",
+     "A village in Holland"
+    ]
+   },
+   {
+    "id": "count",
+    "q": "About how many pictures of it did he paint?",
+    "options": [
+     "250",
+     "5",
+     "40",
+     "2,000"
+    ]
+   },
+   {
+    "id": "missing",
+    "q": "What did he leave out of this view?",
+    "options": [
+     "The horizon",
+     "The flowers",
+     "The water",
+     "The reflections"
+    ]
+   },
+   {
+    "id": "word",
+    "q": "What did he call these paintings?",
+    "options": [
+     "An obsession",
+     "A mistake",
+     "A holiday",
+     "A joke"
+    ]
+   },
+   {
+    "id": "museum",
+    "q": "Which Paris museum has his water lily murals?",
+    "options": [
+     "The Orangerie",
+     "The Louvre",
+     "The Pantheon",
+     "The Grand Palais"
+    ]
+   }
+  ]
+ },
+ "stacks-of-wheat": {
+  "title": "Stacks of Wheat (End of Summer)",
+  "artist": "Claude Monet",
+  "year": "1890–91",
+  "fact": "The 1891 show of these paintings was the artist's big breakthrough.",
+  "questions": [
+   {
+    "id": "subject",
+    "q": "What are these shapes?",
+    "options": [
+     "Stacks of wheat",
+     "Straw huts",
+     "Beehives",
+     "Tents"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Claude Monet",
+     "Vincent van Gogh",
+     "Paul Gauguin",
+     "Georges Seurat"
+    ]
+   },
+   {
+    "id": "height",
+    "q": "How tall were they?",
+    "options": [
+     "Up to 6 metres",
+     "About 1 metre",
+     "About 2 metres",
+     "Over 20 metres"
+    ]
+   },
+   {
+    "id": "easels",
+    "q": "How did he keep up with the changing light?",
+    "options": [
+     "Several easels at once",
+     "He painted at night",
+     "He used mirrors",
+     "He painted from memory only"
+    ]
+   },
+   {
+    "id": "show",
+    "q": "How many of them hung together in one room in 1891?",
+    "options": [
+     "15",
+     "2",
+     "50",
+     "100"
+    ]
+   },
+   {
+    "id": "next",
+    "q": "What did he paint a series of later?",
+    "options": [
+     "Rouen Cathedral",
+     "The Eiffel Tower",
+     "The Colosseum",
+     "Big Ben"
+    ]
+   }
+  ]
+ },
+ "two-sisters": {
+  "title": "Two Sisters (On the Terrace)",
+  "artist": "Auguste Renoir",
+  "year": "1881",
+  "fact": "It was shown at the Impressionist exhibition of 1882.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Auguste Renoir",
+     "Vincent van Gogh",
+     "Georges Seurat",
+     "Paul Cezanne"
+    ]
+   },
+   {
+    "id": "related",
+    "q": "Who were the two sisters really?",
+    "options": [
+     "Unrelated models",
+     "The artist's daughters",
+     "Twins",
+     "Princesses"
+    ]
+   },
+   {
+    "id": "basket",
+    "q": "What is in the basket?",
+    "options": [
+     "Balls of yarn",
+     "Apples",
+     "Easter eggs",
+     "Kittens"
+    ]
+   },
+   {
+    "id": "river",
+    "q": "Which river flows behind them?",
+    "options": [
+     "The Seine",
+     "The Loire",
+     "The Rhone",
+     "The Thames"
+    ]
+   },
+   {
+    "id": "outfit",
+    "q": "What is the older girl dressed for?",
+    "options": [
+     "Boating",
+     "Horse riding",
+     "Ballet",
+     "A wedding"
+    ]
+   },
+   {
+    "id": "place",
+    "q": "Where is this terrace?",
+    "options": [
+     "At a restaurant",
+     "At a palace",
+     "At a school",
+     "On a ship"
+    ]
+   }
+  ]
+ },
+ "acrobats": {
+  "title": "Acrobats at the Cirque Fernando",
+  "artist": "Auguste Renoir",
+  "year": "1879",
+  "fact": "The first owner loved it so much that she took it with her on her travels.",
+  "questions": [
+   {
+    "id": "job",
+    "q": "What was the girls' job?",
+    "options": [
+     "Circus acrobats",
+     "Ballet dancers",
+     "Fruit sellers",
+     "Actresses"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Auguste Renoir",
+     "Georges Seurat",
+     "Vincent van Gogh",
+     "Paul Gauguin"
+    ]
+   },
+   {
+    "id": "fruit",
+    "q": "What is the girl holding?",
+    "options": [
+     "Oranges",
+     "Peaches",
+     "Juggling balls",
+     "Apples"
+    ]
+   },
+   {
+    "id": "why",
+    "q": "Where did the fruit come from?",
+    "options": [
+     "The audience threw it",
+     "It was their dinner",
+     "They sold it",
+     "It fell off a cart"
+    ]
+   },
+   {
+    "id": "studio",
+    "q": "Where did they really pose?",
+    "options": [
+     "In the artist's studio",
+     "In the circus ring",
+     "On a street",
+     "In a park"
+    ]
+   },
+   {
+    "id": "light",
+    "q": "Why not paint them at the circus?",
+    "options": [
+     "Gas light was too harsh",
+     "It was too noisy",
+     "Painting was banned",
+     "It had burned down"
+    ]
+   }
+  ]
+ },
+ "improvisation-30": {
+  "title": "Improvisation No. 30 (Cannons)",
+  "artist": "Vasily Kandinsky",
+  "year": "1913",
+  "fact": "He said its true content is what you feel in front of the colours.",
+  "questions": [
+   {
+    "id": "hidden",
+    "q": "Which weapons are hidden here?",
+    "options": [
+     "Cannons",
+     "Swords",
+     "Bows",
+     "Rifles"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Vasily Kandinsky",
+     "Pablo Picasso",
+     "Henri Matisse",
+     "Salvador Dali"
+    ]
+   },
+   {
+    "id": "music",
+    "q": "Which art did he compare painting to?",
+    "options": [
+     "Music",
+     "Cooking",
+     "Theatre",
+     "Architecture"
+    ]
+   },
+   {
+    "id": "born",
+    "q": "In which city was the artist born?",
+    "options": [
+     "Moscow",
+     "Berlin",
+     "Paris",
+     "Warsaw"
+    ]
+   },
+   {
+    "id": "how",
+    "q": "How did he describe his Improvisations?",
+    "options": [
+     "Spontaneous",
+     "Carefully measured",
+     "Copied from nature",
+     "Painted for children"
+    ]
+   },
+   {
+    "id": "book",
+    "q": "What did his 1912 book link art with?",
+    "options": [
+     "The spiritual",
+     "Mathematics",
+     "Politics",
+     "Sport"
+    ]
+   }
+  ]
+ }
+}
