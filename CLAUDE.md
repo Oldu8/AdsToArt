@@ -126,6 +126,9 @@ preferring images used least on the page. Mismatch ≤ 1.3× → `cover` (slight
 larger → `fill` (whole image over a blurred copy, never empty bars).
 File names don't matter any more — sizes come from catalog.json. (Never name any file manifest.json inside the package — the Web Store rejects it.)
 
+Masters: downscale to max 3000px JPEG before committing, note source + licence in `assets/sets/CREDITS.md`,
+and check every crop by eye. Crops of one master count as one picture when avoiding repeats on a page.
+
 New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
 add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.
 
@@ -184,7 +187,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 | Issue | Location | Notes |
 |---|---|---|
-| Built-in sets are 1x and only 7 ratios | `assets/sets/` | Add masters/ per set for full 2x coverage of all slot shapes |
+| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space has masters/ so far; add them per set for full 2x coverage |
 | Turning the extension off doesn't restore already-replaced ads | `content.js` | Needs a page reload |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
