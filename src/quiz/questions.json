@@ -687,7 +687,7 @@
   "questions": [
    {
     "id": "goddess",
-    "q": "Which goddess is this?",
+    "q": "This is a detail. Which goddess stands at the centre of the full painting?",
     "options": [
      "Venus",
      "Diana",
@@ -707,7 +707,7 @@
    },
    {
     "id": "shell",
-    "q": "What is she standing on?",
+    "q": "What does Venus stand on in the full painting?",
     "options": [
      "A scallop shell",
      "A lily pad",
@@ -717,7 +717,7 @@
    },
    {
     "id": "island",
-    "q": "Which island is she arriving at?",
+    "q": "Which island is Venus arriving at?",
     "options": [
      "Cyprus",
      "Sicily",
@@ -727,7 +727,7 @@
    },
    {
     "id": "hair",
-    "q": "What did the artist add to her hair?",
+    "q": "What did the artist add to Venus's hair?",
     "options": [
      "Gold",
      "Real pearls",
