@@ -29,5 +29,6 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_painting/masters/the-scream.jpg | Wikimedia Commons (National Gallery of Norway) | Public domain; Munch, The Scream (1893) |
 | set_painting/masters/tower-of-babel.jpg | Wikimedia Commons (Google Art Project, Kunsthistorisches Museum) | Public domain; Bruegel the Elder, The Tower of Babel |
 | set_painting/masters/wanderer.jpg | Wikimedia Commons (Hamburger Kunsthalle) | Public domain; Friedrich, Wanderer above the Sea of Fog |
+| set_cats/masters/black-cat.jpg | Wikimedia Commons, 0.5 shot of a black cat with hazel eyes.jpg | CC0; photo by əkrəm. |
 
 The older images directly in `set_*/` have no recorded source.
