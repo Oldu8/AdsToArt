@@ -32,6 +32,7 @@ const ROOT = path.resolve(
 const SRC = path.join(ROOT, 'assets/sets');
 const OUT = path.join(ROOT, 'images');
 const QUALITY = 84;
+const POPUP_IMAGES = ['thumbnail', 'preview'];
 const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
 
 // Ad slot shapes generated from masters, in CSS pixels. Output is up to 2x
@@ -127,8 +128,8 @@ async function buildSet(setName) {
       path.join(outDir, `${name}.webp`),
       webp
     );
-    // The thumbnail is for the popup only, not an ad replacement.
-    if (name !== 'thumbnail') entries.push({ file: `${name}.webp`, ...size });
+    // Popup only, not an ad replacement.
+    if (!POPUP_IMAGES.includes(name)) entries.push({ file: `${name}.webp`, ...size });
   }
 
   const masters = await listImages(path.join(srcDir, 'masters'));

@@ -129,7 +129,7 @@ File names don't matter any more — sizes come from catalog.json. (Never name a
 Masters: downscale to max 3000px JPEG before committing, note source + licence in `assets/sets/CREDITS.md`,
 and check every crop by eye; fix bad ones per picture with `inset` / `skip` / `focus` in set.json (see build-images.mjs). Crops of one master count as one picture when avoiding repeats on a page.
 
-New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` for the popup), `npm run images`,
+New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` 100px and `preview.png` 400px for the popup), `npm run images`,
 add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.
 
 ---
