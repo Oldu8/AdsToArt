@@ -19,5 +19,15 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_painting/masters/two-sisters.jpg | Art Institute of Chicago, 1933.455 | CC0 public domain; Renoir, Two Sisters |
 | set_painting/masters/van-gogh-self-portrait.jpg | Art Institute of Chicago, 1954.326 | CC0 public domain; Van Gogh, Self-Portrait |
 | set_painting/masters/water-lilies.jpg | Art Institute of Chicago, 1933.1157 | CC0 public domain; Monet, Water Lilies |
+| set_painting/masters/birth-of-venus.jpg | Wikimedia Commons (Google Art Project, Uffizi) | Public domain; Botticelli, The Birth of Venus |
+| set_painting/masters/girl-with-a-pearl-earring.jpg | Wikimedia Commons (Mauritshuis, 670) | Public domain; Vermeer, Girl with a Pearl Earring |
+| set_painting/masters/impression-sunrise.jpg | Wikimedia Commons (Musée Marmottan Monet) | Public domain; Monet, Impression, Sunrise |
+| set_painting/masters/mona-lisa.jpg | Wikimedia Commons (C2RMF, Louvre) | Public domain; Leonardo da Vinci, Mona Lisa |
+| set_painting/masters/night-watch.jpg | Wikimedia Commons (Rijksmuseum, SK-C-5) | Public domain; Rembrandt, The Night Watch |
+| set_painting/masters/starry-night.jpg | Wikimedia Commons (Google Art Project, MoMA) | Public domain; Van Gogh, The Starry Night |
+| set_painting/masters/the-kiss.jpg | Wikimedia Commons (Google Cultural Institute, Belvedere) | Public domain; Klimt, The Kiss |
+| set_painting/masters/the-scream.jpg | Wikimedia Commons (National Gallery of Norway) | Public domain; Munch, The Scream (1893) |
+| set_painting/masters/tower-of-babel.jpg | Wikimedia Commons (Google Art Project, Kunsthistorisches Museum) | Public domain; Bruegel the Elder, The Tower of Babel |
+| set_painting/masters/wanderer.jpg | Wikimedia Commons (Hamburger Kunsthalle) | Public domain; Friedrich, Wanderer above the Sea of Fog |
 
 The older images directly in `set_*/` have no recorded source.
