@@ -116,7 +116,7 @@ assets/sets/<set>/*.png            ready-made images (sources, not shipped)
 assets/sets/<set>/masters/*.jpg    optional large originals → cut into 12 slot
                                    shapes (970x90 … 120x600) at up to 2x with
                                    saliency crop (sharp attention strategy)
-assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true }
+assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true, "anyResolution": true }
         │  npm run images  (scripts/build-images.mjs)
         ▼
 images/<set>/*.webp                shipped, committed

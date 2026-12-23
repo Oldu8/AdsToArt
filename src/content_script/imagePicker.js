@@ -11,6 +11,7 @@ const COVER_LIMIT = Math.log(1.3);
 const SCORE_SLACK = 0.05;
 // How much a low-resolution image is penalised, per e-fold of upscaling.
 const LOW_RES_WEIGHT = 0.1;
+// Sets with `anyResolution` skip that: small photos get picked as often as sharp ones.
 
 const usage = new Map();
 
@@ -28,12 +29,13 @@ export function pickImage(savedSet, width, height) {
   const setName = resolveSet(savedSet);
   const set = manifest[setName];
   const target = Math.log(width / height);
+  const lowResWeight = set.anyResolution ? 0 : LOW_RES_WEIGHT;
   const neededWidth = width * (window.devicePixelRatio || 1);
 
   const scored = set.images.map((image) => {
     const distance = Math.abs(Math.log(image.w / image.h) - target);
     const upscale = Math.max(0, Math.log(neededWidth / image.w));
-    return { image, distance, score: distance + LOW_RES_WEIGHT * upscale };
+    return { image, distance, score: distance + lowResWeight * upscale };
   });
   const best = Math.min(...scored.map((s) => s.score));
   const pool = scored.filter((s) => s.score <= best + SCORE_SLACK);
