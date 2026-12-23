@@ -10,7 +10,7 @@ const SETS = [
   { id: 'set_cats', name: 'Cats' },
   { id: 'set_flower', name: 'Dark flowers' },
   { id: 'set_pixel', name: 'Pixel art' },
-  { id: 'set_painting', name: 'Paintings' },
+  { id: 'set_painting', name: 'Paintings', preview: 'preview.webp' },
   { id: 'set_movies', name: 'Movies' },
   { id: 'set_animals', name: 'Animals' },
   { id: 'set_city', name: 'Night city' },
@@ -74,7 +74,7 @@ function renderSelection(animate) {
     el.tabIndex = checked ? 0 : -1;
   });
   const hero = $('hero');
-  $('preview').src = imageUrl(set.id, 'default_v1.webp');
+  $('preview').src = imageUrl(set.id, set.preview ?? 'default_v1.webp');
   $('preview-name').textContent = set.name;
   $('set-num').textContent = String(index + 1).padStart(2, '0');
   $('set-total').textContent = String(SETS.length).padStart(2, '0');

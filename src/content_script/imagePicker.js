@@ -14,6 +14,11 @@ const LOW_RES_WEIGHT = 0.1;
 
 const usage = new Map();
 
+// Crops of one master (m3_r300x600, m3_r970x90) show the same picture, so they
+// share a usage count: neighbouring slots get different pictures.
+const pictureKey = (setName, file) =>
+  `${setName}/${file.match(/^m\d+(?=_)/)?.[0] ?? file}`;
+
 export function getSet(setName) {
   return manifest[setName] || manifest[DEFAULT_SET];
 }
@@ -34,11 +39,11 @@ export function pickImage(setName, width, height) {
   const pool = scored.filter((s) => s.score <= best + SCORE_SLACK);
 
   // Prefer images used least on this page, so neighbours differ.
-  const useCount = (s) => usage.get(`${setName}/${s.image.file}`) || 0;
+  const useCount = (s) => usage.get(pictureKey(setName, s.image.file)) || 0;
   const minUse = Math.min(...pool.map(useCount));
   const fresh = pool.filter((s) => useCount(s) === minUse);
   const choice = fresh[Math.floor(Math.random() * fresh.length)];
-  usage.set(`${setName}/${choice.image.file}`, minUse + 1);
+  usage.set(pictureKey(setName, choice.image.file), minUse + 1);
 
   return {
     file: choice.image.file,

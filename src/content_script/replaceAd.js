@@ -88,7 +88,8 @@ function makeImage(className) {
   const img = document.createElement('img');
   img.className = className;
   img.alt = '';
-  img.decoding = 'async';
+  // Not 'async': Chrome then sometimes never paints the 2x files (blank frame).
+  img.decoding = 'sync';
   img.loading = 'lazy';
   img.draggable = false;
   return img;
