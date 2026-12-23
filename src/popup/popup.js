@@ -13,7 +13,6 @@ const SETS = [
   { id: 'set_flower', name: 'Dark flowers' },
   { id: 'set_pixel', name: 'Pixel art' },
   { id: 'set_painting', name: 'Paintings', preview: 'preview.webp' },
-  { id: 'set_movies', name: 'Movies' },
   { id: 'set_animals', name: 'Animals' },
   { id: 'set_city', name: 'Night city' },
 ];

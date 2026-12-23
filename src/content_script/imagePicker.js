@@ -19,14 +19,14 @@ const usage = new Map();
 const pictureKey = (setName, file) =>
   `${setName}/${file.match(/^m\d+(?=_)/)?.[0] ?? file}`;
 
-export function getSet(setName) {
-  return manifest[setName] || manifest[DEFAULT_SET];
-}
+// The saved set may be gone (removed in an update): use the default one then.
+const resolveSet = (setName) => (manifest[setName] ? setName : DEFAULT_SET);
 
 // Choose the best image of the set for a slot of width×height CSS px.
-// Returns { file, art, mode: 'cover' | 'fill', pixelated }.
-export function pickImage(setName, width, height) {
-  const set = getSet(setName);
+// Returns { set, file, art, mode: 'cover' | 'fill', pixelated }.
+export function pickImage(savedSet, width, height) {
+  const setName = resolveSet(savedSet);
+  const set = manifest[setName];
   const target = Math.log(width / height);
   const neededWidth = width * (window.devicePixelRatio || 1);
 
@@ -46,6 +46,7 @@ export function pickImage(setName, width, height) {
   usage.set(pictureKey(setName, choice.image.file), minUse + 1);
 
   return {
+    set: setName,
     file: choice.image.file,
     art: choice.image.art,
     mode: choice.distance <= COVER_LIMIT ? 'cover' : 'fill',
