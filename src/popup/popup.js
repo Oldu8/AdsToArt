@@ -172,6 +172,9 @@ function renderQuiz(answers) {
   const { right, wrong, paintings } = score(quiz, answers);
   $('quiz-right').textContent = String(right);
   $('quiz-wrong').textContent = String(wrong);
+  // Started pictures first: the list scrolls.
+  const started = ({ revealed, solved }) => Number(revealed || solved > 0);
+  paintings.sort((a, b) => started(b) - started(a));
   $('quiz-list').replaceChildren(
     ...paintings.map(({ title, revealed, solved, total }) => {
       const li = document.createElement('li');

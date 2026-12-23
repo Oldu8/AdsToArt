@@ -678,5 +678,685 @@
     ]
    }
   ]
+ },
+ "birth-of-venus": {
+  "title": "The Birth of Venus",
+  "artist": "Sandro Botticelli",
+  "year": "c. 1485",
+  "fact": "It was painted on canvas, not on wood.",
+  "questions": [
+   {
+    "id": "goddess",
+    "q": "Which goddess is this?",
+    "options": [
+     "Venus",
+     "Diana",
+     "Minerva",
+     "Juno"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Sandro Botticelli",
+     "Raphael",
+     "Titian",
+     "Michelangelo"
+    ]
+   },
+   {
+    "id": "shell",
+    "q": "What is she standing on?",
+    "options": [
+     "A scallop shell",
+     "A lily pad",
+     "A cloud",
+     "A dolphin"
+    ]
+   },
+   {
+    "id": "island",
+    "q": "Which island is she arriving at?",
+    "options": [
+     "Cyprus",
+     "Sicily",
+     "Malta",
+     "Capri"
+    ]
+   },
+   {
+    "id": "hair",
+    "q": "What did the artist add to her hair?",
+    "options": [
+     "Gold",
+     "Real pearls",
+     "Glass",
+     "Silver"
+    ]
+   },
+   {
+    "id": "trees",
+    "q": "Which trees may hint at the Medici family?",
+    "options": [
+     "Orange trees",
+     "Olive trees",
+     "Palm trees",
+     "Oak trees"
+    ]
+   }
+  ]
+ },
+ "girl-with-a-pearl-earring": {
+  "title": "Girl with a Pearl Earring",
+  "artist": "Johannes Vermeer",
+  "year": "c. 1665",
+  "fact": "The earring has no hook: it seems to float under her ear.",
+  "questions": [
+   {
+    "id": "jewel",
+    "q": "What is hanging from her ear?",
+    "options": [
+     "A pearl",
+     "A ruby",
+     "A gold coin",
+     "A silver bell"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Johannes Vermeer",
+     "Rembrandt",
+     "Frans Hals",
+     "Jan Steen"
+    ]
+   },
+   {
+    "id": "who",
+    "q": "Who is she?",
+    "options": [
+     "An imaginary figure",
+     "The artist's wife",
+     "A princess",
+     "A famous singer"
+    ]
+   },
+   {
+    "id": "real",
+    "q": "Why is the pearl probably not real?",
+    "options": [
+     "It is too large",
+     "It is the wrong colour",
+     "It is cracked",
+     "It is square"
+    ]
+   },
+   {
+    "id": "stone",
+    "q": "Which stone gave the blue of her headscarf?",
+    "options": [
+     "Lapis lazuli",
+     "Sapphire",
+     "Turquoise",
+     "Aquamarine"
+    ]
+   },
+   {
+    "id": "price",
+    "q": "What did it sell for in 1881?",
+    "options": [
+     "About 2 guilders",
+     "About 200 guilders",
+     "About 5,000 guilders",
+     "A million guilders"
+    ]
+   }
+  ]
+ },
+ "impression-sunrise": {
+  "title": "Impression, Sunrise",
+  "artist": "Claude Monet",
+  "year": "1872",
+  "fact": "It has been in a Paris museum since 1940.",
+  "questions": [
+   {
+    "id": "time",
+    "q": "What time of day is it?",
+    "options": [
+     "Sunrise",
+     "Noon",
+     "Sunset",
+     "Midnight"
+    ]
+   },
+   {
+    "id": "movement",
+    "q": "Which art movement got its name from it?",
+    "options": [
+     "Impressionism",
+     "Cubism",
+     "Romanticism",
+     "Surrealism"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Claude Monet",
+     "Edouard Manet",
+     "Alfred Sisley",
+     "Edgar Degas"
+    ]
+   },
+   {
+    "id": "port",
+    "q": "Which port is this?",
+    "options": [
+     "Le Havre",
+     "Marseille",
+     "Venice",
+     "London"
+    ]
+   },
+   {
+    "id": "view",
+    "q": "Where did he paint it from?",
+    "options": [
+     "A hotel window",
+     "A lighthouse",
+     "A rowing boat",
+     "The beach"
+    ]
+   },
+   {
+    "id": "critic",
+    "q": "Who came up with the movement's name?",
+    "options": [
+     "An art critic",
+     "The artist's wife",
+     "A king",
+     "A poet"
+    ]
+   }
+  ]
+ },
+ "mona-lisa": {
+  "title": "Mona Lisa",
+  "artist": "Leonardo da Vinci",
+  "year": "c. 1503–19",
+  "fact": "It hangs in the largest room of the Louvre.",
+  "questions": [
+   {
+    "id": "name",
+    "q": "What was her real name?",
+    "options": [
+     "Lisa Gherardini",
+     "Isabella d'Este",
+     "Caterina Sforza",
+     "Simonetta Vespucci"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Leonardo da Vinci",
+     "Raphael",
+     "Michelangelo",
+     "Sandro Botticelli"
+    ]
+   },
+   {
+    "id": "surface",
+    "q": "What is it painted on?",
+    "options": [
+     "Poplar wood",
+     "Canvas",
+     "Copper",
+     "Plaster"
+    ]
+   },
+   {
+    "id": "technique",
+    "q": "What is its smoky, soft technique called?",
+    "options": [
+     "Sfumato",
+     "Fresco",
+     "Pointillism",
+     "Mosaic"
+    ]
+   },
+   {
+    "id": "theft",
+    "q": "What happened to it in 1911?",
+    "options": [
+     "It was stolen",
+     "It was sold",
+     "It was cut in half",
+     "It was repainted"
+    ]
+   },
+   {
+    "id": "king",
+    "q": "Which French king bought it?",
+    "options": [
+     "Francis I",
+     "Louis XIV",
+     "Henry IV",
+     "Louis XVI"
+    ]
+   }
+  ]
+ },
+ "night-watch": {
+  "title": "The Night Watch",
+  "artist": "Rembrandt",
+  "year": "1642",
+  "fact": "The pieces that were cut off have never been found.",
+  "questions": [
+   {
+    "id": "people",
+    "q": "Who are these men?",
+    "options": [
+     "City guards",
+     "Pirates",
+     "Actors",
+     "Hunters"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Rembrandt",
+     "Johannes Vermeer",
+     "Frans Hals",
+     "Peter Paul Rubens"
+    ]
+   },
+   {
+    "id": "cut",
+    "q": "Why was it cut down in 1715?",
+    "options": [
+     "To fit between two doors",
+     "To remove burnt edges",
+     "To sell the pieces",
+     "To hide a face"
+    ]
+   },
+   {
+    "id": "war",
+    "q": "Where was it kept from 1942, during the war?",
+    "options": [
+     "In a cave",
+     "On a ship",
+     "In a windmill",
+     "In a bank"
+    ]
+   },
+   {
+    "id": "shot",
+    "q": "What is happening in the middle of the crowd?",
+    "options": [
+     "A gun is being fired",
+     "A horse is falling",
+     "A flag is burning",
+     "Two men are fencing"
+    ]
+   },
+   {
+    "id": "attack",
+    "q": "What did a man spray on it in 1990?",
+    "options": [
+     "Acid",
+     "Ink",
+     "Red paint",
+     "Perfume"
+    ]
+   }
+  ]
+ },
+ "starry-night": {
+  "title": "The Starry Night",
+  "artist": "Vincent van Gogh",
+  "year": "1889",
+  "fact": "He wrote that he saw the morning star long before sunrise.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Vincent van Gogh",
+     "Paul Gauguin",
+     "Edvard Munch",
+     "Claude Monet"
+    ]
+   },
+   {
+    "id": "tree",
+    "q": "What is the tall dark shape?",
+    "options": [
+     "A cypress tree",
+     "A church tower",
+     "A cliff",
+     "A bonfire"
+    ]
+   },
+   {
+    "id": "place",
+    "q": "Where was he living at the time?",
+    "options": [
+     "In an asylum",
+     "In a hotel",
+     "In a castle",
+     "On a boat"
+    ]
+   },
+   {
+    "id": "village",
+    "q": "What could he not see from his window?",
+    "options": [
+     "The village",
+     "The hills",
+     "The sky",
+     "The morning star"
+    ]
+   },
+   {
+    "id": "when",
+    "q": "When did he work on this night scene?",
+    "options": [
+     "During the day",
+     "At midnight",
+     "Only at full moon",
+     "By candlelight"
+    ]
+   },
+   {
+    "id": "city",
+    "q": "In which city is it now?",
+    "options": [
+     "New York",
+     "Amsterdam",
+     "Paris",
+     "London"
+    ]
+   }
+  ]
+ },
+ "the-kiss": {
+  "title": "The Kiss",
+  "artist": "Gustav Klimt",
+  "year": "1907–08",
+  "fact": "It was first shown in the summer of 1908.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Gustav Klimt",
+     "Egon Schiele",
+     "Alphonse Mucha",
+     "Edvard Munch"
+    ]
+   },
+   {
+    "id": "shine",
+    "q": "What makes it shine?",
+    "options": [
+     "Real gold leaf",
+     "Yellow varnish",
+     "Tiny mirrors",
+     "Glass beads"
+    ]
+   },
+   {
+    "id": "ground",
+    "q": "Where is the couple?",
+    "options": [
+     "In a flower meadow",
+     "On a carpet",
+     "On a cloud",
+     "On a stage"
+    ]
+   },
+   {
+    "id": "title",
+    "q": "What was its first title?",
+    "options": [
+     "Lovers",
+     "The Dance",
+     "Golden Night",
+     "Spring"
+    ]
+   },
+   {
+    "id": "bought",
+    "q": "What was odd when the museum chose to buy it?",
+    "options": [
+     "It was not finished",
+     "It was a copy",
+     "It was in two pieces",
+     "It was unsigned"
+    ]
+   },
+   {
+    "id": "city",
+    "q": "In which city is it now?",
+    "options": [
+     "Vienna",
+     "Berlin",
+     "Prague",
+     "Paris"
+    ]
+   }
+  ]
+ },
+ "the-scream": {
+  "title": "The Scream",
+  "artist": "Edvard Munch",
+  "year": "1893",
+  "fact": "It is one of very few works of art with its own emoji.",
+  "questions": [
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Edvard Munch",
+     "Vincent van Gogh",
+     "Gustav Klimt",
+     "Vasily Kandinsky"
+    ]
+   },
+   {
+    "id": "surface",
+    "q": "What is it painted on?",
+    "options": [
+     "Cardboard",
+     "Canvas",
+     "Wood",
+     "Silk"
+    ]
+   },
+   {
+    "id": "writing",
+    "q": "What does the tiny note in the sky say?",
+    "options": [
+     "A madman painted this",
+     "Help me",
+     "I love you",
+     "Do not touch"
+    ]
+   },
+   {
+    "id": "hand",
+    "q": "Who wrote that note?",
+    "options": [
+     "The artist himself",
+     "A museum guard",
+     "An angry visitor",
+     "His sister"
+    ]
+   },
+   {
+    "id": "wax",
+    "q": "What was spilled on a corner of it?",
+    "options": [
+     "Candle wax",
+     "Coffee",
+     "Red wine",
+     "Milk"
+    ]
+   },
+   {
+    "id": "back",
+    "q": "What is on the back?",
+    "options": [
+     "An earlier sketch",
+     "A map",
+     "A love letter",
+     "A shopping list"
+    ]
+   }
+  ]
+ },
+ "tower-of-babel": {
+  "title": "The Tower of Babel",
+  "artist": "Pieter Bruegel the Elder",
+  "year": "1563",
+  "fact": "The artist signed it on a block of stone at the bottom.",
+  "questions": [
+   {
+    "id": "tower",
+    "q": "Which tower is this?",
+    "options": [
+     "The Tower of Babel",
+     "The Tower of Pisa",
+     "The Tower of London",
+     "The Lighthouse of Alexandria"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Pieter Bruegel the Elder",
+     "Hieronymus Bosch",
+     "Jan van Eyck",
+     "Albrecht Dürer"
+    ]
+   },
+   {
+    "id": "port",
+    "q": "What kind of port is at its foot?",
+    "options": [
+     "Flemish",
+     "Egyptian",
+     "Greek",
+     "Turkish"
+    ]
+   },
+   {
+    "id": "style",
+    "q": "Which styles does the stonework mix?",
+    "options": [
+     "Antique and Romanesque",
+     "Gothic and Baroque",
+     "Chinese and Greek",
+     "Egyptian and Moorish"
+    ]
+   },
+   {
+    "id": "surface",
+    "q": "What is it painted on?",
+    "options": [
+     "Oak wood",
+     "Canvas",
+     "Copper",
+     "Marble"
+    ]
+   },
+   {
+    "id": "city",
+    "q": "In which city is it now?",
+    "options": [
+     "Vienna",
+     "Antwerp",
+     "Madrid",
+     "Rome"
+    ]
+   }
+  ]
+ },
+ "wanderer": {
+  "title": "Wanderer above the Sea of Fog",
+  "artist": "Caspar David Friedrich",
+  "year": "c. 1817",
+  "fact": "The rock he stands on comes from a sketch made on a climb in 1813.",
+  "questions": [
+   {
+    "id": "fog",
+    "q": "What fills the valley?",
+    "options": [
+     "Fog",
+     "Snow",
+     "Smoke",
+     "Sea water"
+    ]
+   },
+   {
+    "id": "artist",
+    "q": "Who painted this?",
+    "options": [
+     "Caspar David Friedrich",
+     "William Turner",
+     "John Constable",
+     "Francisco Goya"
+    ]
+   },
+   {
+    "id": "who",
+    "q": "Who is this man?",
+    "options": [
+     "Nobody knows",
+     "A German king",
+     "Napoleon",
+     "The artist's father"
+    ]
+   },
+   {
+    "id": "clothes",
+    "q": "What do his clothes tell us?",
+    "options": [
+     "He lives in a city",
+     "He is a soldier",
+     "He is a monk",
+     "He is a shepherd"
+    ]
+   },
+   {
+    "id": "real",
+    "q": "Where can you see this exact view?",
+    "options": [
+     "Nowhere, it is made up",
+     "In the Swiss Alps",
+     "In Norway",
+     "In Scotland"
+    ]
+   },
+   {
+    "id": "city",
+    "q": "In which city is it now?",
+    "options": [
+     "Hamburg",
+     "Berlin",
+     "Dresden",
+     "Munich"
+    ]
+   }
+  ]
  }
 }

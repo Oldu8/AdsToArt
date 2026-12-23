@@ -698,10 +698,12 @@ input {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px 6px;
-  max-height: 128px;
+  max-height: 142px;
   margin: 12px 0 0;
-  padding: 0;
+  padding: 0 0 14px;
   overflow-y: auto;
+  /* Fading last row shows there is more to scroll. */
+  mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
   list-style: none;
 }
 
