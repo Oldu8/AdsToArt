@@ -1,6 +1,7 @@
 // Shared by store/site.html and store/card.html (classic script, runs in <head>).
 //   ?art=1        load the real content bundle with a fake chrome API (ads → art)
 //   ?set=set_cats image set
+//   ?quiz=1       show the quiz button on pictures
 //   ?seed=7       deterministic image choice (Math.random is seeded), so a shot is reproducible
 (() => {
   const params = new URLSearchParams(location.search);
@@ -28,14 +29,15 @@
     return root;
   };
 
+  const area = (store) => ({
+    get: async (keys) => Object.fromEntries(keys.filter((k) => k in store).map((k) => [k, store[k]])),
+    set: async (values) => { Object.assign(store, values); },
+  });
   window.chrome = {
     runtime: { getURL: (p) => `/${p}` },
     storage: {
-      sync: {
-        get: async () => ({ enabled: true, selectedSet: params.get('set') || 'set_painting' }),
-        set: async () => {},
-      },
-      local: { get: async () => ({ whitelist: [] }), set: async () => {} },
+      sync: area({ enabled: true, selectedSet: params.get('set') || 'set_painting', quiz: params.get('quiz') === '1' }),
+      local: area({ whitelist: [] }),
       onChanged: { addListener: () => {} },
     },
   };

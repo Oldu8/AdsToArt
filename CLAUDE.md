@@ -25,7 +25,11 @@ src/
     overlayUtils.js              # Modal detection + hide helpers
     imagePicker.js               # Picks best image + fit mode for a slot (uses images/catalog.json)
     functions.js                 # URL builder
+    quizPanel.js                 # "?" button and question panel inside the art frame
     defaultWhiteList.js          # Hard-coded domains always excluded
+  quiz/
+    questions.json               # Questions per painting (key = master file name, options[0] is right)
+    quizLogic.js                 # Pure rules: next question, repeats, score (tested by npm test)
   popup/
     popup.html                   # Extension popup UI
     popup.js                     # Status, switch, sets, paused sites
@@ -134,6 +138,16 @@ add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resou
 
 ---
 
+## Quiz
+
+Pictures cut from a master with an entry in `src/quiz/questions.json` get a "?" button in slots of
+at least 250×200. Answers: `storage.local.quiz`. A right answer repeats after 30 days, a wrong one after 2;
+when nothing is due on any painting the round starts again. Title/artist stay hidden until the `artist`
+question is answered: put questions the title would give away before it, and never let `fact` answer a question.
+Check every fact against the museum that owns the picture.
+
+---
+
 ## Popup UI
 
 [src/popup/](src/popup/) — one bundled module `popup.js` (imports `defaultWhiteList.js`), `popup.html`, `index.css`.
@@ -148,6 +162,8 @@ Chrome caps popups at 800×600 — keep total height under ~580px (now ~508).
 - **Art sets**: keycaps radiogroup, list of sets in `SETS` in popup.js.
 - **Paused sites**: pause/resume the current tab's domain, add manually, list with Resume → `storage.local.whitelist`.
 
+- **Quiz**: right/wrong totals, progress per painting, switch for the "?" button (`storage.sync.quiz`).
+
 All settings apply to open tabs immediately (content script listens to `storage.onChanged`).
 Preview without the extension: `test/popup.html` (see HOW_TO_TEST.md).
 
@@ -158,6 +174,7 @@ Preview without the extension: `test/popup.html` (see HOW_TO_TEST.md).
 ```bash
 npm run build         # development build (source maps)
 npm run build:prod    # production build (minified)
+npm test              # quiz rules and questions.json checks
 npm run images        # regenerate images/ from assets/sets/
 npm run icons         # render icons/icon{16,32,48,128}.png from icons/src/*.svg
 npm run package       # prod build + dist/adstoart-<version>.zip for the Web Store
@@ -179,7 +196,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 2. **`data-aa-replaced`** marks our frames (observer ignores them); **`data-aa-hidden`** marks hidden ads (CSS keeps them hidden).
 3. **Never edit `images/` by hand** — it's generated from `assets/sets/` by `npm run images`.
 4. **`web_accessible_resources`** in `manifest.json` must include every image folder — otherwise `chrome.runtime.getURL` returns a blocked URL.
-5. **`chrome.storage.sync`** is for settings; **`chrome.storage.local`** is for the whitelist. Don't cross these.
+5. **`chrome.storage.sync`** is for settings; **`chrome.storage.local`** is for the whitelist and quiz answers. Don't cross these.
 
 ---
 

@@ -1,5 +1,6 @@
 import { getUrlForImage } from './functions.js';
 import { pickImage } from './imagePicker.js';
+import { createQuiz, QUIZ_CSS } from './quizPanel.js';
 
 export const REPLACED_ATTR = 'data-aa-replaced';
 // Custom tag: site rules like `div { ... }` or `img { ... }` never match it,
@@ -44,7 +45,7 @@ const FRAME_CSS = `
     filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
   }
   .pixelated img.fg { image-rendering: pixelated; }
-  button {
+  .close {
     all: initial;
     position: absolute;
     top: 6px;
@@ -60,7 +61,7 @@ const FRAME_CSS = `
     opacity: 0.55;
     transition: opacity 0.15s;
   }
-  :host(:hover) button, button:focus-visible { opacity: 1; }
+  :host(:hover) .close, .close:focus-visible { opacity: 1; }
 `;
 
 function hostStyle(width, height) {
@@ -105,7 +106,7 @@ export function createArtFrame({ width, height }) {
 
   const shadow = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
-  style.textContent = FRAME_CSS;
+  style.textContent = FRAME_CSS + QUIZ_CSS;
 
   const frame = document.createElement('div');
   frame.className = 'frame';
@@ -116,6 +117,7 @@ export function createArtFrame({ width, height }) {
 
   const close = document.createElement('button');
   close.type = 'button';
+  close.className = 'close';
   close.textContent = '✕';
   close.setAttribute('aria-label', 'Hide image');
   close.addEventListener('click', () => host.remove());
@@ -129,8 +131,10 @@ export function createArtFrame({ width, height }) {
 
   shadow.append(style, frame, close);
 
+  const quiz = createQuiz(shadow, { width, height });
+
   function show(setName) {
-    const { file, mode, pixelated } = pickImage(setName, width, height);
+    const { file, art, mode, pixelated } = pickImage(setName, width, height);
     const src = getUrlForImage(file, setName);
     frame.classList.toggle('fill', mode === 'fill');
     frame.classList.toggle('pixelated', pixelated);
@@ -139,6 +143,7 @@ export function createArtFrame({ width, height }) {
     // Same URL: the browser fetches and decodes it once for both.
     if (mode === 'fill') bg.src = src;
     else bg.removeAttribute('src');
+    quiz.setArt(art);
   }
 
   return { host, show };

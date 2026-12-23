@@ -20,7 +20,7 @@
         (() => {
           const stores = {
             sync: { enabled: ${params.get('enabled') !== '0'}, selectedSet: ${JSON.stringify(params.get('set') || 'set_space')} },
-            local: { whitelist: ${JSON.stringify((params.get('whitelist') || '').split(',').filter(Boolean))} },
+            local: { quiz: ${params.get('quiz') || '{}'}, whitelist: ${JSON.stringify((params.get('whitelist') || '').split(',').filter(Boolean))} },
           };
           const area = (n) => ({
             get: async (keys) => Object.fromEntries([].concat(keys).filter((k) => k in stores[n]).map((k) => [k, stores[n][k]])),

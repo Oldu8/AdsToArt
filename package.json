@@ -4,6 +4,7 @@
   "description": "Extension for Google Chrome to replace ads with custom images",
   "main": "content.js",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "images": "node scripts/build-images.mjs",
     "icons": "node scripts/build-icons.mjs",
     "build": "webpack",
