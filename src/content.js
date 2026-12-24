@@ -1,5 +1,7 @@
 import {
+  genericAdSelectors,
   inlineAdSelectors,
+  outOfPageSelector,
   overlayAdSelectors,
 } from './content_script/adSelectors.js';
 import { createAdProcessor } from './content_script/adProcessor.js';
@@ -10,10 +12,13 @@ import {
 } from './content_script/defaultWhiteList.js';
 
 const DEFAULT_SET = 'set_space';
+const LATE_RESCAN_MS = 5000;
 const inlineSelector = inlineAdSelectors.join(',');
+const genericSelector = genericAdSelectors.join(',');
 const overlaySelector = overlayAdSelectors.join(',');
 
 let processor = null;
+let active = false;
 
 // Count replaced ads and tell the background once things settle (a number
 // only: no URL or domain). Used for the anonymous daily stats.
@@ -62,22 +67,35 @@ function onDomReady(callback) {
 }
 
 function enable(setName) {
+  active = true;
   injectStyle();
   if (!processor) {
-    processor = createAdProcessor({ inlineSelector, overlaySelector, setName, onReplace });
+    processor = createAdProcessor({
+      inlineSelector,
+      genericSelector,
+      outOfPageSelector,
+      overlaySelector,
+      setName,
+      onReplace,
+    });
   } else {
     processor.setSet(setName);
   }
   // Measuring before CSS is parsed gives wrong slot sizes: wait for the DOM.
   onDomReady(() => {
+    // Turned off while the page was still loading.
+    if (!active) return;
     processor.start();
     // Late slots (lazy ads, layout that settled after images loaded).
     window.addEventListener('load', () => processor?.rescan(), { once: true });
+    // Slots that get their ad attributes from a script after the load.
+    setTimeout(() => processor?.rescan(), LATE_RESCAN_MS);
   });
 }
 
 function disable() {
-  processor?.stop();
+  active = false;
+  processor?.restore();
   removeStyle();
 }
 
@@ -101,7 +119,7 @@ async function applySettings() {
 }
 
 // Settings take effect live: switching the set swaps images in place,
-// turning off or whitelisting stops further replacements.
+// turning off or whitelisting removes the art and shows the page as it was.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.selectedSet && processor) {
     processor.setSet(changes.selectedSet.newValue || DEFAULT_SET);

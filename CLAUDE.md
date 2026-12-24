@@ -65,7 +65,7 @@ src/content.js (entry)
   3. enabled && !whitelisted:
        a. inject <style> immediately: overlay selectors → display:none,
           inline selectors → visibility:hidden (no ad flash, size kept)
-       b. on DOMContentLoaded → processor.start(); rescan on window load
+       b. on DOMContentLoaded → processor.start(); rescan on window load and 5 s later
   4. storage.onChanged: set switch swaps images live; toggle/whitelist apply live
 
 src/background.js (bundled)
@@ -83,8 +83,12 @@ src/background.js (bundled)
   - overlay selector or fixed modal (>40% viewport, z>100) → hide (+ backdrops)
   - hidden by site (`display:none`) → ResizeObserver, processed when it gets a box
   - size: rect, width 0 → container width; height 0 → 250 (DNR-blocked slot); caps 970×600
+  - generic class match (`.ad-slot`, `.ad-container`…) → only if it has height and no real content
+    (heading, form, video, >200 characters); empty ones wait in the ResizeObserver
+  - empty out-of-page slot (catfish, branding, takeover…) → hide, never draw art
   - < 40×20 → hide (tracking pixel); centre within 50px of another frame → hide (duplicate)
   - else → `createArtFrame` inserted **before** the ad; ad stays in DOM with `data-aa-hidden`
+- **Switching off** (or pausing the site) → `restore()`: art removed, hidden ads get their `display` back.
 - **Frame** ([replaceAd.js](src/content_script/replaceAd.js)): `<adstoart-frame data-aa-replaced>` with closed
   shadow root (img + close button), so page CSS can't touch it; clicks never reach ad links.
 - **Image choice**: see Image Sets below.
@@ -105,7 +109,10 @@ src/background.js (bundled)
 - **Data attributes**: `[data-google-query-id]`, `[data-ad-client]`
 - **Iframe src patterns**: `googlesyndication.com`, `trafmag`, `adtelligent.com`
 
-Add new selectors to this array — the rest of the pipeline picks them up automatically.
+Common class names shared by many sites live in `genericAdSelectors` in the same file: they are not
+hidden by CSS up front and are checked for real content first. `outOfPageSelector` lists empty page skins and stickers.
+
+Add new selectors to the right array — the rest of the pipeline picks them up automatically.
 
 ---
 
@@ -205,7 +212,6 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 | Issue | Location | Notes |
 |---|---|---|
 | Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space and set_painting have masters/ so far; add them per set for full 2x coverage |
-| Turning the extension off doesn't restore already-replaced ads | `content.js` | Needs a page reload |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
 ---

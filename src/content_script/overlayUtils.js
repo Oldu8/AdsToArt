@@ -37,7 +37,17 @@ export function findBackdrops(element) {
 // Hidden through an attribute matched by our stylesheet
 // ([data-aa-hidden] { display: none !important }), so ad scripts that
 // reset element.style.display cannot bring the ad back.
+// Returns a function that puts the element back as it was.
 export function hideElement(element) {
+  if (element.hasAttribute(HIDDEN_ATTR)) return () => {};
+  const value = element.style.getPropertyValue('display');
+  const priority = element.style.getPropertyPriority('display');
   element.setAttribute(HIDDEN_ATTR, '');
   element.style.setProperty('display', 'none', 'important');
+  return () => {
+    element.removeAttribute(HIDDEN_ATTR);
+    if (value) element.style.setProperty('display', value, priority);
+    else element.style.removeProperty('display');
+    if (!element.getAttribute('style')) element.removeAttribute('style');
+  };
 }

@@ -15,6 +15,9 @@ const MIN_WIDTH = 40;
 const MIN_HEIGHT = 20;
 // Two candidates whose centres are this close are the same visual slot.
 const DUPLICATE_DISTANCE = 50;
+// A generic match with more text than this is an article or a widget, not an ad.
+const MAX_AD_TEXT = 200;
+const CONTENT_SELECTOR = 'article, main, h1, h2, form, input, video';
 // When this many subtrees are queued, one document scan is cheaper.
 const FULL_SCAN_THRESHOLD = 200;
 
@@ -43,14 +46,23 @@ function isNear(a, b) {
   );
 }
 
-export function createAdProcessor({ inlineSelector, overlaySelector, setName, onReplace }) {
-  const anySelector = `${inlineSelector},${overlaySelector}`;
+export function createAdProcessor({
+  inlineSelector,
+  genericSelector,
+  outOfPageSelector,
+  overlaySelector,
+  setName,
+  onReplace,
+}) {
+  const slotSelector = `${inlineSelector},${genericSelector}`;
+  const anySelector = `${slotSelector},${overlaySelector}`;
   let currentSet = setName;
   let running = false;
   let scheduled = false;
   const pending = new Set();
-  const seen = new WeakSet();
-  const frames = []; // { host, show }
+  let seen = new WeakSet();
+  let frames = []; // { host, show }
+  let undoHide = []; // functions that bring hidden elements back
 
   const mutationObserver = new MutationObserver((mutations) => {
     for (const { addedNodes } of mutations) {
@@ -66,13 +78,35 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
   // once they get a layout box, instead of guessing a size for them.
   const resizeObserver = new ResizeObserver((entries) => {
     for (const { target } of entries) {
-      if (target.isConnected && target.getClientRects().length > 0) {
+      const waitsForHeight = isGenericOnly(target);
+      if (
+        target.isConnected &&
+        target.getClientRects().length > 0 &&
+        (!waitsForHeight || target.offsetHeight >= MIN_HEIGHT)
+      ) {
         resizeObserver.unobserve(target);
         seen.delete(target);
         queue(target);
       }
     }
   });
+
+  function isGenericOnly(element) {
+    return !element.matches(inlineSelector) && element.matches(genericSelector);
+  }
+
+  // Class names like "ad-container" are sometimes used around real content.
+  function hasContent(element) {
+    return (
+      element.matches(CONTENT_SELECTOR) ||
+      element.querySelector(CONTENT_SELECTOR) !== null ||
+      (element.innerText || '').trim().length > MAX_AD_TEXT
+    );
+  }
+
+  function hide(element) {
+    undoHide.push(hideElement(element));
+  }
 
   function queue(node) {
     if (!running) return;
@@ -101,10 +135,13 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
   // slot: always act on the outermost matching element.
   function outermost(element) {
     let top = element;
-    let parent = element.parentElement?.closest(inlineSelector);
+    let parent = element.parentElement?.closest(slotSelector);
     while (parent) {
-      top = parent;
-      parent = parent.parentElement?.closest(inlineSelector);
+      // A generic wrapper counts only if it holds the ad and nothing else.
+      if (!isGenericOnly(parent) || (parent.offsetHeight >= MIN_HEIGHT && !hasContent(parent))) {
+        top = parent;
+      }
+      parent = parent.parentElement?.closest(slotSelector);
     }
     return top;
   }
@@ -128,6 +165,18 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
     }
 
     const rect = element.getBoundingClientRect();
+    if (rect.height < MIN_HEIGHT && element.matches(outOfPageSelector)) {
+      return { type: 'hide', element };
+    }
+    if (isGenericOnly(element)) {
+      // An empty slot that takes no space stays as is until it grows.
+      if (rect.height < MIN_HEIGHT) {
+        resizeObserver.observe(element);
+        return null;
+      }
+      if (hasContent(element)) return null;
+    }
+
     const available = containerWidth(element);
     let width = rect.width || available;
     let height = rect.height || FALLBACK_HEIGHT;
@@ -153,12 +202,12 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
   function apply(job) {
     if (!job.element.isConnected) return;
     if (job.type === 'overlay') {
-      hideElement(job.element);
-      job.backdrops.forEach(hideElement);
+      hide(job.element);
+      job.backdrops.forEach(hide);
       return;
     }
     if (job.type === 'hide') {
-      hideElement(job.element);
+      hide(job.element);
       return;
     }
     const frame = createArtFrame({ width: job.width, height: job.height });
@@ -168,7 +217,7 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
     // DOM: ad scripts that still reference it keep working instead of
     // throwing or re-injecting a fresh ad somewhere else.
     job.element.before(host);
-    hideElement(job.element);
+    hide(job.element);
     frames.push(frame);
     onReplace?.();
   }
@@ -181,7 +230,7 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
 
     const candidates = new Set();
     collect(roots).forEach((el) => {
-      candidates.add(el.matches(inlineSelector) ? outermost(el) : el);
+      candidates.add(el.matches(slotSelector) ? outermost(el) : el);
     });
 
     const jobs = [];
@@ -216,6 +265,16 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
     resizeObserver.disconnect();
   }
 
+  // Take the art away and bring the ads back, as if we were never here.
+  function restore() {
+    stop();
+    frames.forEach(({ host }) => host.remove());
+    undoHide.forEach((undo) => undo());
+    frames = [];
+    undoHide = [];
+    seen = new WeakSet();
+  }
+
   function setSet(name) {
     currentSet = name;
     frames.forEach((frame) => frame.host.isConnected && frame.show(name));
@@ -226,5 +285,5 @@ export function createAdProcessor({ inlineSelector, overlaySelector, setName, on
     queue(document.documentElement);
   }
 
-  return { start, stop, setSet, rescan };
+  return { start, restore, setSet, rescan };
 }
