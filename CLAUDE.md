@@ -2,7 +2,7 @@
 
 ## What This Project Is
 
-**AdsToArt** is a Chrome extension (Manifest v3) that replaces detected advertisement elements on web pages with curated artwork images. Users choose a visual theme (Space, Cats, Flowers, Pixel Art, Paintings, Movies, Animals, Night City) and can whitelist domains where ads should be left alone.
+**AdsToArt** is a Chrome extension (Manifest v3) that replaces detected advertisement elements on web pages with curated artwork images. Users choose a visual theme (Space, Cats, Flowers, Pixel Art, Paintings, Animals, Night City) and can whitelist domains where ads should be left alone.
 
 The extension operates client-side. Remote I/O: Chrome's built-in `storage.sync` (user settings across devices), `storage.local` (whitelist),
 and anonymous usage stats to GA4 via Measurement Protocol ([src/analytics.js](src/analytics.js), background only, see PRIVACY.md).
@@ -116,7 +116,7 @@ assets/sets/<set>/*.png            ready-made images (sources, not shipped)
 assets/sets/<set>/masters/*.jpg    optional large originals → cut into 12 slot
                                    shapes (970x90 … 120x600) at up to 2x with
                                    saliency crop (sharp attention strategy)
-assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true }
+assets/sets/<set>/set.json         optional: { "webp": {sharp opts}, "pixelated": true, "anyResolution": true }
         │  npm run images  (scripts/build-images.mjs)
         ▼
 images/<set>/*.webp                shipped, committed

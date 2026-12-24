@@ -14,6 +14,7 @@
 //   { "webp": { ...sharp webp options }, "pixelated": true }
 //   e.g. pixel art needs { "nearLossless": true } — lossy WebP smears pixels,
 //   and "pixelated" makes the extension upscale with image-rendering: pixelated.
+//   "anyResolution": true   pick small photos as often as sharp ones
 //   "masters": { "<file name without extension>": {
 //      "inset": [top, right, bottom, left],   px to drop, e.g. a paper border
 //      "skip": ["r970x90"],                   shapes this picture doesn't suit
@@ -153,7 +154,11 @@ async function buildSet(setName) {
     entries.push(...cuts);
   }
 
-  return { pixelated: Boolean(config.pixelated), images: entries };
+  return {
+    pixelated: Boolean(config.pixelated),
+    ...(config.anyResolution && { anyResolution: true }),
+    images: entries,
+  };
 }
 
 async function main() {

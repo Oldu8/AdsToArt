@@ -27,7 +27,6 @@ AdsToArt is a Chrome extension that replaces intrusive ads with visually appeali
 AdsToArt supports multiple themes for image replacement, including:
 
 - Cats
-- Movie Posters
 - Astronomy
 - Retro
 - Pixel Art

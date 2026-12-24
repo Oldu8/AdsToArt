@@ -134,8 +134,8 @@ export function createArtFrame({ width, height }) {
   const quiz = createQuiz(shadow, { width, height });
 
   function show(setName) {
-    const { file, art, mode, pixelated } = pickImage(setName, width, height);
-    const src = getUrlForImage(file, setName);
+    const { set, file, art, mode, pixelated } = pickImage(setName, width, height);
+    const src = getUrlForImage(file, set);
     frame.classList.toggle('fill', mode === 'fill');
     frame.classList.toggle('pixelated', pixelated);
     fg.classList.remove('loaded');
