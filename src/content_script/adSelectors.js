@@ -92,6 +92,38 @@ export const inlineAdSelectors = [
   'div.promo-block',
 ];
 
+// Common class names for ad slots. Broader than the list above, so they are
+// not hidden by CSS up front, and a match is replaced only when it takes up
+// space on the page and holds no real content (see adProcessor.js).
+export const genericAdSelectors = [
+  '.ad-slot', // CNN, ESPN
+  '.ad-slot-header',
+  '.ad-slot-container', // The Guardian
+  '.js-ad-slot',
+  '[class*="AdSlotContainer"]', // BBC
+  '.stack__ads',
+  '.ad-container',
+  '.ad-wrapper',
+  '.ad-banner',
+  '.ad-unit',
+  '.ad-placeholder',
+  '.nts-ad', // Focus, Gordon
+  'ins[class*="staticpubads"]',
+  '.unit-side-banner', // Korrespondent
+  '.newsfeed__banner', // UNIAN
+  '[data-prebid]', // Speedtest
+  '[data-freestar-ad]',
+];
+
+// Slots that are not a place on the page: page skins, bottom stickers,
+// full-screen ads. While empty they have no height; never draw art for them.
+export const outOfPageSelector = [
+  '[data-out-of-page="true"]',
+  ...['catfish', 'branding', 'takeover', 'interstitial', 'wallpaper', 'out-of-page', 'outofpage', 'overlay'].flatMap(
+    (word) => [`[id*="${word}" i]`, `[class*="${word}" i]`]
+  ),
+].join(',');
+
 // Selectors for overlay/modal/popup ads — hidden silently (display:none), no artwork replacement.
 export const overlayAdSelectors = [
   '.videoAdUiClickElement',
