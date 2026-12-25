@@ -15,6 +15,11 @@ const MIN_WIDTH = 40;
 const MIN_HEIGHT = 20;
 // Two candidates whose centres are this close are the same visual slot.
 const DUPLICATE_DISTANCE = 50;
+// Slots of one column with at most this gap look like one block.
+const STACK_GAP = 24;
+const ALIGN_TOLERANCE = 2;
+// A taller block than this no longer fits on a screen: start a new picture.
+const MAX_STACK_HEIGHT = 1100;
 // A generic match with more text than this is an article or a widget, not an ad.
 const MAX_AD_TEXT = 200;
 const CONTENT_SELECTOR = 'article, main, h1, h2, form, input, video';
@@ -44,6 +49,51 @@ function isNear(a, b) {
     Math.abs(a.x - b.x) < DUPLICATE_DISTANCE &&
     Math.abs(a.y - b.y) < DUPLICATE_DISTANCE
   );
+}
+
+// Nothing visible between two siblings: no text, no rendered element.
+function isAdjacent(first, second) {
+  let node = first.nextSibling;
+  while (node && node !== second) {
+    if (node.nodeType === 3 && node.data.trim()) return false;
+    if (node.nodeType === 1 && node.getClientRects().length > 0) return false;
+    node = node.nextSibling;
+  }
+  return node === second;
+}
+
+// Is slot `b` right below slot `a`, in the same column of the same parent?
+function isStacked(a, b) {
+  const gap = b.top - (a.top + a.height);
+  return (
+    a.exact &&
+    b.exact &&
+    gap >= -ALIGN_TOLERANCE &&
+    gap <= STACK_GAP &&
+    Math.abs(a.left - b.left) <= ALIGN_TOLERANCE &&
+    Math.abs(a.width - b.width) <= ALIGN_TOLERANCE &&
+    b.top + b.height - a.top <= MAX_STACK_HEIGHT &&
+    isAdjacent(a.others.at(-1) ?? a.element, b.element)
+  );
+}
+
+// Several ads one under another read as one tall block: give them one
+// tall picture instead of a pile of unrelated ones.
+function mergeStacks(jobs) {
+  const slots = jobs
+    .filter((job) => job.type === 'replace')
+    .sort((a, b) => a.top - b.top);
+  const merged = [];
+  for (const slot of slots) {
+    const above = merged.find((job) => isStacked(job, slot));
+    if (above) {
+      above.height = slot.top + slot.height - above.top;
+      above.others.push(slot.element);
+    } else {
+      merged.push(slot);
+    }
+  }
+  return [...jobs.filter((job) => job.type !== 'replace'), ...merged];
 }
 
 export function createAdProcessor({
@@ -196,7 +246,18 @@ export function createAdProcessor({
       );
     if (duplicate) return { type: 'hide', element };
 
-    return { type: 'replace', element, width, height, point };
+    return {
+      type: 'replace',
+      element,
+      width,
+      height,
+      point,
+      left: rect.left,
+      top: rect.top,
+      // The size is the real one, not capped or guessed.
+      exact: width === rect.width && height === rect.height,
+      others: [], // slots right below that share this picture
+    };
   }
 
   function apply(job) {
@@ -218,8 +279,10 @@ export function createAdProcessor({
     // throwing or re-injecting a fresh ad somewhere else.
     job.element.before(host);
     hide(job.element);
+    job.others.forEach(hide);
     frames.push(frame);
-    onReplace?.();
+    // Counts ads, not pictures.
+    for (let i = 0; i <= job.others.length; i++) onReplace?.();
   }
 
   function flush() {
@@ -240,7 +303,7 @@ export function createAdProcessor({
     });
 
     try {
-      jobs.forEach(apply);
+      mergeStacks(jobs).forEach(apply);
     } catch (error) {
       // "Extension context invalidated": the extension was reloaded or
       // updated while this page stayed open. Stop quietly.

@@ -87,6 +87,7 @@ src/background.js (bundled)
     (heading, form, video, >200 characters); empty ones wait in the ResizeObserver
   - empty out-of-page slot (catfish, branding, takeover…) → hide, never draw art
   - < 40×20 → hide (tracking pixel); centre within 50px of another frame → hide (duplicate)
+  - slots under each other (same parent, same width, gap ≤ 24px, nothing between) → one tall picture (`mergeStacks`)
   - else → `createArtFrame` inserted **before** the ad; ad stays in DOM with `data-aa-hidden`
 - **Switching off** (or pausing the site) → `restore()`: art removed, hidden ads get their `display` back.
 - **Frame** ([replaceAd.js](src/content_script/replaceAd.js)): `<adstoart-frame data-aa-replaced>` with closed
@@ -211,7 +212,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 | Issue | Location | Notes |
 |---|---|---|
-| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space and set_painting have masters/ so far; add them per set for full 2x coverage |
+| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space, set_painting and set_flower are fully built from masters/ so far; add them per set for full 2x coverage |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
 ---

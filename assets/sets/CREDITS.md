@@ -30,5 +30,19 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_painting/masters/tower-of-babel.jpg | Wikimedia Commons (Google Art Project, Kunsthistorisches Museum) | Public domain; Bruegel the Elder, The Tower of Babel |
 | set_painting/masters/wanderer.jpg | Wikimedia Commons (Hamburger Kunsthalle) | Public domain; Friedrich, Wanderer above the Sea of Fog |
 | set_cats/masters/black-cat.jpg | Wikimedia Commons, 0.5 shot of a black cat with hazel eyes.jpg | CC0; photo by əkrəm. |
+| set_flower/masters/backlit-lilies.jpg | https://unsplash.com/photos/7XY3BMjivOY | Unsplash License (free, commercial use allowed); by Hà Nguyễn |
+| set_flower/masters/blue-bouquet.jpg | https://unsplash.com/photos/3W5nTU5F4Uc | Unsplash License (free, commercial use allowed); by SIMON LEE |
+| set_flower/masters/blue-leaves.jpg | https://unsplash.com/photos/7MEtqDmgZqc | Unsplash License (free, commercial use allowed); by Fabrizio Conti |
+| set_flower/masters/blue-rose.jpg | https://unsplash.com/photos/nvm0MQU6iEU | Unsplash License (free, commercial use allowed); by Alexandru Acea |
+| set_flower/masters/chrome-rose.jpg | https://unsplash.com/photos/rLsRLQLZa7E | Unsplash License (free, commercial use allowed); by 8machine _ |
+| set_flower/masters/crimson-dahlia.jpg | https://unsplash.com/photos/t4MwFTInvY8 | Unsplash License (free, commercial use allowed); by Mandy Naleli |
+| set_flower/masters/crimson-leaves.jpg | https://unsplash.com/photos/0ybIsh4UPYk | Unsplash License (free, commercial use allowed); by Nazar Synytsia |
+| set_flower/masters/falling-petals.jpg | https://unsplash.com/photos/hJkXAy951Lw | Unsplash License (free, commercial use allowed); by micheile henderson |
+| set_flower/masters/glass-lilies.jpg | https://unsplash.com/photos/wOrzBPhY654 | Unsplash License (free, commercial use allowed); by luthfi alfarizi |
+| set_flower/masters/glowing-dahlias.jpg | https://unsplash.com/photos/sgbq5tWIgVw | Unsplash License (free, commercial use allowed); by Aman Pal |
+| set_flower/masters/glowing-lotus.jpg | https://unsplash.com/photos/FD-pH18vrOY | Unsplash License (free, commercial use allowed); by 8machine _ |
+| set_flower/masters/hydrangeas.jpg | https://unsplash.com/photos/vs6a4EHj_Ro | Unsplash License (free, commercial use allowed); by Annie Spratt |
+| set_flower/masters/night-cactus-flower.jpg | https://unsplash.com/photos/XY-6PO8MkRA | Unsplash License (free, commercial use allowed); by Hà Nguyễn |
+| set_flower/masters/pink-roses.jpg | https://unsplash.com/photos/qEXFE5h0e8g | Unsplash License (free, commercial use allowed); by Alexandru Acea |
 
 The older images directly in `set_*/` have no recorded source.

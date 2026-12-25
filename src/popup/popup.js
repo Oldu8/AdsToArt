@@ -10,7 +10,7 @@ const DEFAULT_SET = 'set_space';
 const SETS = [
   { id: 'set_space', name: 'Space' },
   { id: 'set_cats', name: 'Cats' },
-  { id: 'set_flower', name: 'Dark flowers' },
+  { id: 'set_flower', name: 'Dark flowers', preview: 'preview.webp' },
   { id: 'set_pixel', name: 'Pixel art' },
   { id: 'set_painting', name: 'Paintings', preview: 'preview.webp' },
   { id: 'set_animals', name: 'Animals' },
