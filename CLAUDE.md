@@ -87,6 +87,7 @@ src/background.js (bundled)
     (heading, form, video, >200 characters); empty ones wait in the ResizeObserver
   - empty out-of-page slot (catfish, branding, takeover…) → hide, never draw art
   - < 40×20 → hide (tracking pixel); centre within 50px of another frame → hide (duplicate)
+  - slots under each other (same parent, same width, gap ≤ 24px, nothing between) → one tall picture (`mergeStacks`)
   - else → `createArtFrame` inserted **before** the ad; ad stays in DOM with `data-aa-hidden`
 - **Switching off** (or pausing the site) → `restore()`: art removed, hidden ads get their `display` back.
 - **Frame** ([replaceAd.js](src/content_script/replaceAd.js)): `<adstoart-frame data-aa-replaced>` with closed
