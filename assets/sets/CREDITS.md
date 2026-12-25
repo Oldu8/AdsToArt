@@ -61,5 +61,21 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_animals/masters/yelling-sheep.jpg | https://unsplash.com/photos/bNboxBOJz00 | Unsplash License (free, commercial use allowed); by Darko Trajkovic |
 | set_animals/masters/yellow-schnauzer.jpg | https://unsplash.com/photos/8g0D8ZfFXyA | Unsplash License (free, commercial use allowed); by Alvan Nee |
 | set_animals/own-*.png | The project author's own photos | Own work |
+| set_city/masters/brooklyn-bridge.jpg | https://unsplash.com/photos/LGtJ44QWo_c | Unsplash License (free, commercial use allowed); by Kai Pilger |
+| set_city/masters/crossroad-lights.jpg | https://unsplash.com/photos/5LptPx7qF8c | Unsplash License (free, commercial use allowed); by Darien Attridge |
+| set_city/masters/guangzhou-bridge.jpg | https://unsplash.com/photos/tPhfHSEeGaI | Unsplash License (free, commercial use allowed); by Irina Iriser |
+| set_city/masters/highway-lights.jpg | https://unsplash.com/photos/4u2U8EO9OzY | Unsplash License (free, commercial use allowed); by Pawel Nolbert |
+| set_city/masters/moon-over-city.jpg | https://unsplash.com/photos/ddJ9PNYjric | Unsplash License (free, commercial use allowed); by Thula Na |
+| set_city/masters/moonlit-courtyard.jpg | https://unsplash.com/photos/psdV2Rl-GvU | Unsplash License (free, commercial use allowed); by cheng feng |
+| set_city/masters/old-town-lamp.jpg | https://unsplash.com/photos/9WaMafgxBIo | Unsplash License (free, commercial use allowed); by Yusuf Evli |
+| set_city/masters/osaka-umbrella.jpg | https://unsplash.com/photos/zgfysCfy0zg | Unsplash License (free, commercial use allowed); by Nicolas Caetano |
+| set_city/masters/rome-street.jpg | https://unsplash.com/photos/_TRzUy_WJ4k | Unsplash License (free, commercial use allowed); by Dylan Freedom |
+| set_city/masters/shibuya.jpg | https://unsplash.com/photos/07GF_gTsMPU | Unsplash License (free, commercial use allowed); by LoboStudio Hamburg |
+| set_city/masters/tokyo-neon-rain.jpg | https://unsplash.com/photos/yVUQlyRlJSw | Unsplash License (free, commercial use allowed); by Valentin BEAUVAIS |
+| set_city/masters/tokyo-pink-street.jpg | https://unsplash.com/photos/_noSmX8Kgoo | Unsplash License (free, commercial use allowed); by Jezael Melgoza |
+| set_city/masters/tokyo-taxi.jpg | https://unsplash.com/photos/1rmpyrBJyfg | Unsplash License (free, commercial use allowed); by Matthieu Bühler |
+| set_city/masters/tokyo-tower.jpg | https://unsplash.com/photos/eeUmYVTkFg4 | Unsplash License (free, commercial use allowed); by Nihon Graphy |
+| set_city/masters/tower-bridge.jpg | https://unsplash.com/photos/VMJQbIoCn1Y | Unsplash License (free, commercial use allowed); by Elias Kipfer |
+| set_city/masters/turquoise-shop.jpg | https://unsplash.com/photos/rHvBQyfLPjk | Unsplash License (free, commercial use allowed); by Ciaran O'Brien |
 
 The older images directly in `set_*/` have no recorded source.
