@@ -30,5 +30,20 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_painting/masters/tower-of-babel.jpg | Wikimedia Commons (Google Art Project, Kunsthistorisches Museum) | Public domain; Bruegel the Elder, The Tower of Babel |
 | set_painting/masters/wanderer.jpg | Wikimedia Commons (Hamburger Kunsthalle) | Public domain; Friedrich, Wanderer above the Sea of Fog |
 | set_cats/masters/black-cat.jpg | Wikimedia Commons, 0.5 shot of a black cat with hazel eyes.jpg | CC0; photo by əkrəm. |
+| set_flower/masters/bosschaert-basket.jpg | Wikimedia Commons (J. Paul Getty Museum, Open Content) | Public domain; Bosschaert the Elder, Flower Still Life |
+| set_flower/masters/de-heem-glass-vase.jpg | Wikimedia Commons (Rijksmuseum) | Public domain; De Heem, Still Life with Flowers in a Glass Vase |
+| set_flower/masters/heade-apple-blossoms.jpg | Cleveland Museum of Art, 1915.687 | CC0 public domain; Heade, Apple Blossoms |
+| set_flower/masters/heade-orchids.jpg | Cleveland Museum of Art, 1915.461 | CC0 public domain; Heade, Orchid Blossoms |
+| set_flower/masters/marseus-poppy.jpg | Wikimedia Commons (im Kinsky auction, Vienna, 7 July 2021, lot 1006) | Public domain; Marseus van Schrieck, Forest floor still life with poppy, lizard and snake |
+| set_flower/masters/mignon-glass-vase.jpg | Wikimedia Commons (Mauritshuis) | Public domain; Mignon, Flowers in a Glass Vase |
+| set_flower/masters/roesen-victorian-bouquet.jpg | Wikimedia Commons (Google Art Project) | Public domain; Roesen, Victorian Bouquet |
+| set_flower/masters/ruysch-festoon.jpg | Wikimedia Commons (National Gallery Prague) | Public domain; Ruysch, Festoon of flowers hanging on a nail |
+| set_flower/masters/ruysch-glass-vase.jpg | Wikimedia Commons (Rijksmuseum, SK-A-354) | CC0; Ruysch, Still Life with Flowers in a Glass Vase |
+| set_flower/masters/ruysch-marble-ledge.jpg | Wikimedia Commons (Rijksmuseum, SK-A-2338) | CC0; Ruysch, Still Life with Flowers on a Marble Tabletop |
+| set_flower/masters/ruysch-rose-branch.jpg | Wikimedia Commons (Ruysch, Rachel — Rosenzweig mit Käfer und Biene — 1741.jpg) | Public domain; Ruysch, Rose Branch with Beetle and Bee |
+| set_flower/masters/ruysch-still-life.jpg | Wikimedia Commons (Google Art Project) | Public domain; Ruysch, Still-Life with Flowers |
+| set_flower/masters/van-aelst-watch.jpg | Wikimedia Commons (Google Art Project) | Public domain; Van Aelst, Vanitas Flower Still Life |
+| set_flower/masters/van-huysum-roses.jpg | Wikimedia Commons (Mauritshuis, 71) | Public domain; Van Huysum, Flower Still Life |
+| set_flower/masters/verelst-vase.jpg | Cleveland Museum of Art, 1982.246 | CC0 public domain; Verelst, Flowers in a Vase |
 
 The older images directly in `set_*/` have no recorded source.
