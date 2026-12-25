@@ -212,7 +212,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 | Issue | Location | Notes |
 |---|---|---|
-| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space, set_painting and set_flower are fully built from masters/ so far; add them per set for full 2x coverage |
+| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space, set_painting, set_flower and set_animals are fully built from masters/ so far; add them per set for full 2x coverage |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
 ---

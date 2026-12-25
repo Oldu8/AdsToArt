@@ -44,5 +44,22 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_flower/masters/hydrangeas.jpg | https://unsplash.com/photos/vs6a4EHj_Ro | Unsplash License (free, commercial use allowed); by Annie Spratt |
 | set_flower/masters/night-cactus-flower.jpg | https://unsplash.com/photos/XY-6PO8MkRA | Unsplash License (free, commercial use allowed); by Hà Nguyễn |
 | set_flower/masters/pink-roses.jpg | https://unsplash.com/photos/qEXFE5h0e8g | Unsplash License (free, commercial use allowed); by Alexandru Acea |
+| set_animals/masters/blue-seal.jpg | https://unsplash.com/photos/QkSS2qijn18 | Unsplash License (free, commercial use allowed); by Robert Woeger |
+| set_animals/masters/chameleon.jpg | https://unsplash.com/photos/wEIbBoPklos | Unsplash License (free, commercial use allowed); by Jesper Aggergaard |
+| set_animals/masters/cheeky-lemur.jpg | https://unsplash.com/photos/PXPDI3sQMI0 | Unsplash License (free, commercial use allowed); by Andriani Georgoulopoulou |
+| set_animals/masters/fluffy-alpaca.jpg | https://unsplash.com/photos/Z5Yha3jIHnc | Unsplash License (free, commercial use allowed); by Greg Lippert |
+| set_animals/masters/hugging-raccoon.jpg | https://unsplash.com/photos/5lq_93YTP4s | Unsplash License (free, commercial use allowed); by fr0ggy5 |
+| set_animals/masters/kangaroo.jpg | https://unsplash.com/photos/idGxCN0y4Fc | Unsplash License (free, commercial use allowed); by Matt Johnson |
+| set_animals/masters/laughing-dog.jpg | https://unsplash.com/photos/IV-EwnX6yEw | Unsplash License (free, commercial use allowed); by Yusuf Onuk |
+| set_animals/masters/meerkats.jpg | https://unsplash.com/photos/8NmGOkPliE0 | Unsplash License (free, commercial use allowed); by Joshua J. Cotten |
+| set_animals/masters/nosy-cow.jpg | https://unsplash.com/photos/CY6MLcLvdX0 | Unsplash License (free, commercial use allowed); by Wolfgang Hasselmann |
+| set_animals/masters/red-panda.jpg | https://unsplash.com/photos/Xl6FcgmFJ58 | Unsplash License (free, commercial use allowed); by Xiangkun ZHU |
+| set_animals/masters/smiling-ostrich.jpg | https://unsplash.com/photos/IkGPA9MBQUU | Unsplash License (free, commercial use allowed); by Yuriy Vinnicov |
+| set_animals/masters/squirrel-with-nut.jpg | https://unsplash.com/photos/rYZHmeH4dvQ | Unsplash License (free, commercial use allowed); by Vincent van Zalinge |
+| set_animals/masters/stern-owl.jpg | https://unsplash.com/photos/tpxnuebsy28 | Unsplash License (free, commercial use allowed); by Dirk van Wolferen |
+| set_animals/masters/toothy-camel.jpg | https://unsplash.com/photos/nHwrkS0pXxE | Unsplash License (free, commercial use allowed); by Sam |
+| set_animals/masters/yelling-sheep.jpg | https://unsplash.com/photos/bNboxBOJz00 | Unsplash License (free, commercial use allowed); by Darko Trajkovic |
+| set_animals/masters/yellow-schnauzer.jpg | https://unsplash.com/photos/8g0D8ZfFXyA | Unsplash License (free, commercial use allowed); by Alvan Nee |
+| set_animals/own-*.png | The project author's own photos | Own work |
 
 The older images directly in `set_*/` have no recorded source.
