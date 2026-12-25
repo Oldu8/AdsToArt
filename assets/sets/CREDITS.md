@@ -77,5 +77,17 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_city/masters/tokyo-tower.jpg | https://unsplash.com/photos/eeUmYVTkFg4 | Unsplash License (free, commercial use allowed); by Nihon Graphy |
 | set_city/masters/tower-bridge.jpg | https://unsplash.com/photos/VMJQbIoCn1Y | Unsplash License (free, commercial use allowed); by Elias Kipfer |
 | set_city/masters/turquoise-shop.jpg | https://unsplash.com/photos/rHvBQyfLPjk | Unsplash License (free, commercial use allowed); by Ciaran O'Brien |
+| set_pixel/masters/autumn-forest.png | https://opengameart.org/content/forest-background | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/clouds-over-mountains.png | https://opengameart.org/content/background-clouds-and-mountains-parallax | CC0; by FabinhoSC; panorama put together from the pack's layers or preview |
+| set_pixel/masters/mars.png | https://opengameart.org/content/mars-background-pixel-art | CC0; by Quantiset; panorama put together from the pack's layers or preview |
+| set_pixel/masters/meadow.png | https://opengameart.org/content/country-side-platform-tiles | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/mountains-at-dusk.png | https://opengameart.org/content/mountain-at-dusk-background | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/neon-city.png | https://opengameart.org/content/warped-city | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/night-factory.png | https://opengameart.org/content/industrial-parallax-background | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/ocean-day.png | https://opengameart.org/content/warped-ocean-view | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/ocean-evening.png | https://opengameart.org/content/warped-ocean-view | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/peaks-and-forest.png | https://opengameart.org/content/pixel-art-mountains-parallax | CC0; by DustDFG; panorama put together from the pack's layers or preview |
+| set_pixel/masters/sakura-river.png | https://opengameart.org/content/animated-cityscape-backgroundwallpaper | CC0; by kotnaszynce; panorama put together from the pack's layers or preview |
+| set_pixel/masters/violet-city.png | https://opengameart.org/content/parallax-city-night-4-colors | CC0; by FisherG; panorama put together from the pack's layers or preview |
 
 The older images directly in `set_*/` have no recorded source.

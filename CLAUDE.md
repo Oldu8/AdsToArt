@@ -138,6 +138,9 @@ preferring images used least on the page. Mismatch ≤ 1.3× → `cover` (slight
 larger → `fill` (whole image over a blurred copy, never empty bars).
 File names don't matter any more — sizes come from catalog.json. (Never name any file manifest.json inside the package — the Web Store rejects it.)
 
+Pixel art (`pixelated`): masters are small PNGs at their original size, cut 1:1 without resampling (`cutPixels`),
+`centre` in set.json is the default crop centre. Never upscale or resize them.
+
 Masters: downscale to max 3000px JPEG before committing, note source + licence in `assets/sets/CREDITS.md`,
 and check every crop by eye; fix bad ones per picture with `inset` / `skip` / `focus` in set.json (see build-images.mjs). Crops of one master count as one picture when avoiding repeats on a page.
 
@@ -212,7 +215,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 
 | Issue | Location | Notes |
 |---|---|---|
-| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space, set_painting, set_flower, set_animals and set_city are fully built from masters/ so far; add them per set for full 2x coverage |
+| Most built-in sets are 1x and only 7 ratios | `assets/sets/` | Only set_space, set_painting, set_flower, set_animals, set_city and set_pixel are fully built from masters/ so far; add them per set for full 2x coverage |
 | Twitch whitelisted by default | `defaultWhiteList.js` | Video-ad replacement breaks player; intentional |
 
 ---
