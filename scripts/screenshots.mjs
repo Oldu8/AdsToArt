@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Renders the Chrome Web Store images from store/frames.html with headless Chrome.
-//   npm run screenshots   → store/screenshots/*.png (1280×800 ×4, promo tile 440×280)
+//   npm run screenshots   → store/screenshots/*.png (1280×800 ×5, promo tile 440×280)
 // The frames use the real build (content bundle + popup), so it builds first.
 // Chrome path: $CHROME_PATH, else the default macOS install.
 import { execFile, execSync } from 'node:child_process';
@@ -21,9 +21,10 @@ if (!existsSync(chrome)) {
 
 const SHOTS = [
   { shot: '1', name: '1-ads-become-art', w: 1280, h: 800 },
-  { shot: '2', name: '2-fits-every-slot', w: 1280, h: 800 },
+  { shot: '2', name: '2-every-ad-a-picture', w: 1280, h: 800 },
   { shot: '3', name: '3-pick-your-theme', w: 1280, h: 800 },
-  { shot: '4', name: '4-pause-any-site', w: 1280, h: 800 },
+  { shot: '4', name: '4-guess-the-painting', w: 1280, h: 800 },
+  { shot: '5', name: '5-pause-any-site', w: 1280, h: 800 },
   { shot: 'tile', name: 'promo-tile-440x280', w: 440, h: 280 },
 ];
 
