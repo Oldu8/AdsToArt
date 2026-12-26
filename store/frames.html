@@ -5,7 +5,7 @@
     <title>AdsToArt — Store frames</title>
     <!--
       Chrome Web Store screenshots (1280×800) and promo tile (440×280).
-      ?shot=1|2|3|4|tile — rendered at 2x and downscaled by scripts/screenshots.mjs (npm run screenshots).
+      ?shot=1|2|3|4|5|tile — rendered at 2x and downscaled by scripts/screenshots.mjs (npm run screenshots).
       By hand: serve the repo root after npm run build, open /store/frames.html?shot=1.
       Pages inside run the real content bundle (store/stub.js); the popup is the real build/popup.
       Art is shown at 1:1 (slot sizes match images/catalog.json), never upscaled.
@@ -92,6 +92,7 @@
   <body>
     <script>
       const shot = new URLSearchParams(location.search).get('shot') || '1';
+      const seed = new URLSearchParams(location.search).get('seed'); // try other pictures in shot 2
       const SITE = 'themeridian.news';
       const icon = '/icons/icon128.png';
       const html = (s) => document.body.insertAdjacentHTML('beforeend', s);
@@ -148,17 +149,24 @@
         html(`<span class="chip yellow" style="left:694px;top:160px">With AdsToArt</span>`);
         html(`<div class="arrow" style="left:608px;top:446px">→</div>`);
       } else if (shot === '2') {
-        html(`<div class="center" style="top:38px"><h1>Fits every <em>ad slot</em></h1>
-          <p class="sub">Leaderboards, skyscrapers, in-article boxes. Cropped to fit, never stretched.</p></div>`);
-        win({ x: 50, y: 178, w: 1180, h: 596, src: '/store/site.html?art=1&set=set_space&seed=5&labels=1&scroll=96', ox: 50 });
+        html(`<div class="center" style="top:38px"><h1>Every ad, a new <em>picture</em></h1>
+          <p class="sub">Any banner size. Cropped to fit, never stretched. Shown here: the Mix set.</p></div>`);
+        win({ x: 50, y: 178, w: 1180, h: 596, src: `/store/site.html?art=1&set=set_mix&seed=${seed ?? 12}&labels=1&scroll=96`, ox: 50 });
       } else if (shot === '3') {
-        html(`<div class="col" style="top:150px"><h1>Pick your<br><em>theme</em></h1>
-          <p class="sub">Seven art sets. Switch in one click, every open tab updates instantly.</p>
-          <ul class="checks"><li>Cats, Space, Paintings</li><li>Pixel art, Flowers</li><li>Animals, Night city</li></ul></div>`);
-        html(`<div class="sample" style="left:1000px;top:250px;transform:rotate(6deg)"><img src="/images/set_space/ratio_2_1_v2.webp"><span>Space</span></div>`);
-        html(`<div class="sample" style="left:960px;top:150px;transform:rotate(-3deg)"><img src="/images/set_painting/m6_r300x600.webp"><span>Paintings</span></div>`);
-        popup({ x: 500, y: 70, scale: 1.3, set: 'set_cats' });
+        html(`<div class="col" style="top:130px"><h1>Pick your<br><em>theme</em></h1>
+          <p class="sub">Eight art sets. Switch in one click, every open tab updates instantly.</p>
+          <ul class="checks"><li>Space, Paintings</li><li>Cats, Animals</li><li>Night city, Pixel art</li><li>Dark flowers</li><li>Mix: all of them at once</li></ul></div>`);
+        html(`<div class="sample" style="left:1000px;top:250px;transform:rotate(6deg)"><img src="/images/set_city/m11_r300x600.webp"><span>Night city</span></div>`);
+        html(`<div class="sample" style="left:960px;top:150px;transform:rotate(-3deg)"><img src="/images/set_animals/m11_r300x600.webp"><span>Animals</span></div>`);
+        popup({ x: 500, y: 70, scale: 1.3, set: 'set_mix' });
       } else if (shot === '4') {
+        html(`<div class="center" style="top:38px"><h1>Guess the <em>painting</em></h1>
+          <p class="sub">Tap “?” on a picture and learn a fact about it. 20 paintings, 120 questions.</p></div>`);
+        const card = '/store/card.html?art=1&set=set_painting&seed=3&quiz=ask';
+        win({ x: 70, y: 178, w: 540, h: 596, src: card, pageW: 540 });
+        win({ x: 670, y: 178, w: 540, h: 596, src: `${card}&answer=Edvard%20Munch`, pageW: 540 });
+        html(`<div class="arrow" style="left:608px;top:446px">→</div>`);
+      } else if (shot === '5') {
         html(`<div class="col" style="top:120px"><h1>Pause any site in <em>one click</em></h1>
           <p class="sub">Want to support a site? Pause AdsToArt there and its ads come back.</p>
           <ul class="checks"><li>No browsing history collected</li><li>Pages never leave your browser</li><li>Free, no account needed</li></ul></div>`);
@@ -171,7 +179,7 @@
         html(`<div class="lcd">8 ART SETS</div>`);
         html(`<div class="stack">
           <img src="/images/set_space/ratio_1_1_v1.webp" style="left:58px;top:0;transform:rotate(7deg)">
-          <img src="/images/set_cats/ratio_1_1_v1.webp" style="left:0;top:56px;transform:rotate(-7deg)">
+          <img src="/images/set_animals/preview.webp" style="left:0;top:56px;transform:rotate(-7deg)">
           <img src="/images/set_painting/preview.webp" style="left:30px;top:30px">
         </div>`);
       }

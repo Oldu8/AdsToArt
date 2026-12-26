@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AdsToArt",
   "version": "1.4.4",
-  "description": "This extension will add fun to your time in internet. You can select one of the images set to replace boring ads with art.",
+  "description": "Turn ads into art: every banner becomes a painting, a galaxy or a cat. Eight themes, a quiz on famous paintings, free.",
   "permissions": ["storage", "activeTab", "declarativeNetRequest"],
   "declarative_net_request": {
     "rule_resources": [
