@@ -26,10 +26,13 @@ src/
     imagePicker.js               # Picks best image + fit mode for a slot (uses images/catalog.json)
     functions.js                 # URL builder
     quizPanel.js                 # "?" button and question panel inside the art frame
+    ratingPanel.js               # Star badge that unfolds into five stars
     defaultWhiteList.js          # Hard-coded domains always excluded
   quiz/
     questions.json               # Questions per painting (key = master file name, options[0] is right)
     quizLogic.js                 # Pure rules: next question, repeats, score (tested by npm test)
+  rating/
+    ratingLogic.js               # Pure rules: picture id, one score per picture, what to send
   popup/
     popup.html                   # Extension popup UI
     popup.js                     # Status, switch, sets, paused sites
@@ -156,6 +159,17 @@ Check every fact against the museum that owns the picture.
 
 ---
 
+## Ratings
+
+Every picture in a slot of at least 120×90 has a star: 1–5, a new score replaces the old one, the same
+score again takes it back. `storage.local.ratings` = `{ "<set>/<art or file name>": score }`; all crops of a master
+are one picture. The background sends changes to GA4 as `rate_picture` (`picture`, `score`, `previous`, all strings;
+"0" = no rating) and remembers what was sent in `storage.local.ratingsSent`.
+One vote per install: **votes for N = events with `score` N − events with `previous` N**.
+Renaming a master or a set starts its rating from zero. A database (Supabase) is planned only with the marketplace.
+
+---
+
 ## Popup UI
 
 [src/popup/](src/popup/) — one bundled module `popup.js` (imports `defaultWhiteList.js`), `popup.html`, `index.css`.
@@ -204,7 +218,7 @@ Load unpacked from the **repo root** in `chrome://extensions` (manifest points i
 2. **`data-aa-replaced`** marks our frames (observer ignores them); **`data-aa-hidden`** marks hidden ads (CSS keeps them hidden).
 3. **Never edit `images/` by hand** — it's generated from `assets/sets/` by `npm run images`.
 4. **`web_accessible_resources`** in `manifest.json` must include every image folder — otherwise `chrome.runtime.getURL` returns a blocked URL.
-5. **`chrome.storage.sync`** is for settings; **`chrome.storage.local`** is for the whitelist and quiz answers. Don't cross these.
+5. **`chrome.storage.sync`** is for settings; **`chrome.storage.local`** is for the whitelist, quiz answers and ratings. Don't cross these.
 
 ---
 

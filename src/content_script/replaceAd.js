@@ -1,6 +1,8 @@
 import { getUrlForImage } from './functions.js';
 import { pickImage } from './imagePicker.js';
 import { createQuiz, QUIZ_CSS } from './quizPanel.js';
+import { createRating, RATING_CSS } from './ratingPanel.js';
+import { pictureId } from '../rating/ratingLogic.js';
 
 export const REPLACED_ATTR = 'data-aa-replaced';
 // Custom tag: site rules like `div { ... }` or `img { ... }` never match it,
@@ -106,7 +108,7 @@ export function createArtFrame({ width, height }) {
 
   const shadow = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
-  style.textContent = FRAME_CSS + QUIZ_CSS;
+  style.textContent = FRAME_CSS + QUIZ_CSS + RATING_CSS;
 
   const frame = document.createElement('div');
   frame.className = 'frame';
@@ -132,6 +134,7 @@ export function createArtFrame({ width, height }) {
   shadow.append(style, frame, close);
 
   const quiz = createQuiz(shadow, { width, height });
+  const rating = createRating(shadow, { width, height });
 
   function show(setName) {
     const { set, file, art, mode, pixelated } = pickImage(setName, width, height);
@@ -144,6 +147,7 @@ export function createArtFrame({ width, height }) {
     if (mode === 'fill') bg.src = src;
     else bg.removeAttribute('src');
     quiz.setArt(art);
+    rating.setPicture(pictureId({ set, file, art }));
   }
 
   return { host, show };

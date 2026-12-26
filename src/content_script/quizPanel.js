@@ -11,7 +11,8 @@ export const QUIZ_CSS = `
   .quiz-open {
     all: initial;
     position: absolute;
-    right: 8px;
+    /* Left of the rating star. */
+    right: 44px;
     bottom: 8px;
     width: 28px;
     height: 28px;
@@ -25,6 +26,8 @@ export const QUIZ_CSS = `
   }
   .quiz {
     position: absolute;
+    /* Covers the rating star. */
+    z-index: 2;
     inset: 0;
     display: flex;
     flex-direction: column;

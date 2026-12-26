@@ -2,7 +2,7 @@ import {
   WHITELIST,
   normalizeDomain,
 } from './content_script/defaultWhiteList.js';
-import { PAGE_EVENTS, countReplaced, dailyPing, track } from './analytics.js';
+import { PAGE_EVENTS, countReplaced, dailyPing, syncRatings, track } from './analytics.js';
 
 const AD_RULESET_ID = 'ad_blocking_rules';
 // Dynamic rule that switches network blocking off on whitelisted sites.
@@ -78,4 +78,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && 'whitelist' in changes) {
     applyWhitelist(changes.whitelist.newValue || []);
   }
+  if (area === 'local' && 'ratings' in changes) syncRatings();
 });

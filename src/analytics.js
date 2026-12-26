@@ -1,3 +1,5 @@
+import { pendingRatings, withSent } from './rating/ratingLogic.js';
+
 // Anonymous usage stats via the GA4 Measurement Protocol (background only).
 //
 // Never sent: URLs, domains, page content, the paused-sites list.
@@ -46,9 +48,10 @@ async function sessionId() {
   return sid;
 }
 
+// Resolves to true when the event went out.
 export async function track(name, params = {}) {
   try {
-    if (!(await allowed())) return;
+    if (!(await allowed())) return false;
     const body = {
       client_id: await clientId(),
       events: [
@@ -65,8 +68,10 @@ export async function track(name, params = {}) {
     };
     const url = `${ENDPOINT}?measurement_id=${encodeURIComponent(MEASUREMENT_ID)}&api_secret=${encodeURIComponent(API_SECRET)}`;
     await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+    return true;
   } catch {
     // Offline or blocked: stats are best effort.
+    return false;
   }
 }
 
@@ -79,6 +84,34 @@ export function countReplaced(count) {
     await chrome.storage.local.set({ replaced: replaced + count });
   });
   return counting;
+}
+
+// Send rating changes the stats have not seen. `ratingsSent` moves only after
+// a successful send, so ratings made offline or with stats off are neither
+// lost nor counted twice.
+let rating = Promise.resolve();
+export function syncRatings() {
+  rating = rating
+    .then(async () => {
+      let { ratings = {}, ratingsSent = {} } = await chrome.storage.local.get([
+        'ratings',
+        'ratingsSent',
+      ]);
+      for (const change of pendingRatings(ratings, ratingsSent)) {
+        const { picture, score, previous } = change;
+        // Strings: GA4 dimensions are text, and "0" must not look empty.
+        const ok = await track('rate_picture', {
+          picture,
+          score: String(score),
+          previous: String(previous),
+        });
+        if (!ok) return;
+        ratingsSent = withSent(ratingsSent, change);
+        await chrome.storage.local.set({ ratingsSent });
+      }
+    })
+    .catch(() => {});
+  return rating;
 }
 
 // One daily_active per calendar day (UTC): active users, chosen set, on/off.
@@ -100,6 +133,7 @@ export function dailyPing() {
       paused_sites: whitelist.length,
       ads_replaced: replaced,
     });
+    await syncRatings();
   })().finally(() => {
     pinging = null;
   });
