@@ -2,7 +2,7 @@
 
 ## What This Project Is
 
-**AdsToArt** is a Chrome extension (Manifest v3) that replaces detected advertisement elements on web pages with curated artwork images. Users choose a visual theme (Space, Cats, Flowers, Pixel Art, Paintings, Animals, Night City) and can whitelist domains where ads should be left alone.
+**AdsToArt** is a Chrome extension (Manifest v3) that replaces detected advertisement elements on web pages with curated artwork images. Users choose a visual theme (Space, Cats, Flowers, Pixel Art, Paintings, Animals, Night City, or Mix of all) and can whitelist domains where ads should be left alone.
 
 The extension operates client-side. Remote I/O: Chrome's built-in `storage.sync` (user settings across devices), `storage.local` (whitelist),
 and anonymous usage stats to GA4 via Measurement Protocol ([src/analytics.js](src/analytics.js), background only, see PRIVACY.md).
@@ -143,6 +143,9 @@ Pixel art (`pixelated`): masters are small PNGs at their original size, cut 1:1 
 
 Masters: downscale to max 3000px JPEG before committing, note source + licence in `assets/sets/CREDITS.md`,
 and check every crop by eye; fix bad ones per picture with `inset` / `skip` / `focus` in set.json (see build-images.mjs). Crops of one master count as one picture when avoiding repeats on a page.
+
+**Mix** (`set_mix`) has only `preview.png` and `thumbnail.png` and is not in catalog.json: `pickMixedSet` gives every slot the set
+used least on the page, among sets with a picture that fills it. New sets join Mix by themselves.
 
 New set: add `assets/sets/set_<name>/` (+ `thumbnail.png` 100px and `preview.png` 400px for the popup), `npm run images`,
 add it to `SETS` in popup.js, add `images/set_<name>/*` to `web_accessible_resources`.

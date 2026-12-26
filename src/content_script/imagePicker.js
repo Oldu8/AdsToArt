@@ -20,13 +20,23 @@ const usage = new Map();
 const pictureKey = (setName, file) =>
   `${setName}/${file.match(/^m\d+(?=_)/)?.[0] ?? file}`;
 
+// Not a folder of pictures: every slot gets a picture from another set.
+const MIX = 'set_mix';
+const mixUsage = new Map();
+
 // The saved set may be gone (removed in an update): use the default one then.
 const resolveSet = (setName) => (manifest[setName] ? setName : DEFAULT_SET);
 
-// Choose the best image of the set for a slot of width×height CSS px.
-// Returns { set, file, art, mode: 'cover' | 'fill', pixelated }.
-export function pickImage(savedSet, width, height) {
-  const setName = resolveSet(savedSet);
+const randomOf = (list) => list[Math.floor(Math.random() * list.length)];
+
+// The items with the lowest count, so neighbouring slots differ.
+function leastUsed(list, count) {
+  const min = Math.min(...list.map(count));
+  return list.filter((item) => count(item) === min);
+}
+
+// Images of one set that fit the slot (nearly) equally well.
+function bestImages(setName, width, height) {
   const set = manifest[setName];
   const target = Math.log(width / height);
   const lowResWeight = set.anyResolution ? 0 : LOW_RES_WEIGHT;
@@ -38,20 +48,36 @@ export function pickImage(savedSet, width, height) {
     return { image, distance, score: distance + lowResWeight * upscale };
   });
   const best = Math.min(...scored.map((s) => s.score));
-  const pool = scored.filter((s) => s.score <= best + SCORE_SLACK);
+  return scored.filter((s) => s.score <= best + SCORE_SLACK);
+}
 
-  // Prefer images used least on this page, so neighbours differ.
-  const useCount = (s) => usage.get(pictureKey(setName, s.image.file)) || 0;
-  const minUse = Math.min(...pool.map(useCount));
-  const fresh = pool.filter((s) => useCount(s) === minUse);
-  const choice = fresh[Math.floor(Math.random() * fresh.length)];
-  usage.set(pictureKey(setName, choice.image.file), minUse + 1);
+// Mix: the set used least on this page, among those with a picture that fills
+// the slot. Odd sizes no set covers may use any of them.
+function pickMixedSet(width, height) {
+  const names = Object.keys(manifest);
+  const fitting = names.filter((name) =>
+    bestImages(name, width, height).some((s) => s.distance <= COVER_LIMIT)
+  );
+  const count = (name) => mixUsage.get(name) || 0;
+  const name = randomOf(leastUsed(fitting.length ? fitting : names, count));
+  mixUsage.set(name, count(name) + 1);
+  return name;
+}
+
+// Choose the best image of the set for a slot of width×height CSS px.
+// Returns { set, file, art, mode: 'cover' | 'fill', pixelated }.
+export function pickImage(savedSet, width, height) {
+  const setName =
+    savedSet === MIX ? pickMixedSet(width, height) : resolveSet(savedSet);
+  const count = (s) => usage.get(pictureKey(setName, s.image.file)) || 0;
+  const choice = randomOf(leastUsed(bestImages(setName, width, height), count));
+  usage.set(pictureKey(setName, choice.image.file), count(choice) + 1);
 
   return {
     set: setName,
     file: choice.image.file,
     art: choice.image.art,
     mode: choice.distance <= COVER_LIMIT ? 'cover' : 'fill',
-    pixelated: Boolean(set.pixelated),
+    pixelated: Boolean(manifest[setName].pixelated),
   };
 }
