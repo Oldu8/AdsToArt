@@ -15,6 +15,7 @@ const SETS = [
   { id: 'set_painting', name: 'Paintings', preview: 'preview.webp' },
   { id: 'set_animals', name: 'Animals', preview: 'preview.webp' },
   { id: 'set_city', name: 'Night city', preview: 'preview.webp' },
+  { id: 'set_mix', name: 'Mix', preview: 'preview.webp' },
 ];
 
 const $ = (id) => document.getElementById(id);

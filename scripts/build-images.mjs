@@ -201,8 +201,11 @@ async function main() {
   }
 
   for (const setName of sets) {
-    manifest[setName] = await buildSet(setName);
-    console.log(`${setName}: ${manifest[setName].images.length} images`);
+    const set = await buildSet(setName);
+    // set_mix has popup images only: its pictures come from the other sets.
+    if (set.images.length) manifest[setName] = set;
+    else delete manifest[setName];
+    console.log(`${setName}: ${set.images.length} images`);
   }
 
   // Drop sets whose sources were deleted.

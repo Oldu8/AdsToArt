@@ -26,11 +26,14 @@ AdsToArt is a Chrome extension that replaces intrusive ads with visually appeali
 
 AdsToArt supports multiple themes for image replacement, including:
 
+- Space
 - Cats
-- Astronomy
-- Retro
+- Dark Flowers
 - Pixel Art
 - Paintings
+- Animals
+- Night City
+- Mix (pictures from all sets)
 
 **Custom Images:** You can also upload your own images via the [upcoming admin panel](#future-plans).
 
