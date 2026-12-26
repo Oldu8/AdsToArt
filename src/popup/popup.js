@@ -11,10 +11,10 @@ const SETS = [
   { id: 'set_space', name: 'Space' },
   { id: 'set_cats', name: 'Cats' },
   { id: 'set_flower', name: 'Dark flowers', preview: 'preview.webp' },
-  { id: 'set_pixel', name: 'Pixel art' },
+  { id: 'set_pixel', name: 'Pixel art', preview: 'preview.webp' },
   { id: 'set_painting', name: 'Paintings', preview: 'preview.webp' },
-  { id: 'set_animals', name: 'Animals' },
-  { id: 'set_city', name: 'Night city' },
+  { id: 'set_animals', name: 'Animals', preview: 'preview.webp' },
+  { id: 'set_city', name: 'Night city', preview: 'preview.webp' },
 ];
 
 const $ = (id) => document.getElementById(id);

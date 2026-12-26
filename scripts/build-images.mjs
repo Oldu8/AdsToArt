@@ -20,6 +20,8 @@
 //      "skip": ["r970x90"],                   shapes this picture doesn't suit
 //      "focus": { "r728x90": [0.5, 0.3] }     crop centre (0..1), when the
 //   } }                                       saliency crop cuts off a face
+//   Masters of a "pixelated" set are cut at 1:1 (see cutPixels); "centre": [x, y]
+//   is their default crop centre, "inset" is not used there.
 //
 // Usage: npm run images            (all sets)
 //        npm run images -- set_cats (one set)
@@ -113,6 +115,27 @@ async function cutFromMaster(input, target, output, webp, options) {
   return { w: info.width, h: info.height };
 }
 
+// Pixel art: cut at the original size, never resampled, so pixels stay square.
+// One art pixel becomes a whole number of CSS pixels in the slot. The browser
+// scales it up (image-rendering: pixelated), which keeps the files tiny.
+async function cutPixels(input, target, output, webp, options) {
+  const meta = await sharp(input).metadata();
+  const scale = Math.ceil(
+    Math.max(target.w / meta.width, target.h / meta.height)
+  );
+  const width = Math.min(Math.round(target.w / scale), meta.width);
+  const height = Math.min(Math.round(target.h / scale), meta.height);
+  const focus = options.focus?.[target.key] ?? options.centre ?? [0.5, 0.5];
+  const area = {
+    left: clamp(focus[0] * meta.width - width / 2, meta.width - width),
+    top: clamp(focus[1] * meta.height - height / 2, meta.height - height),
+    width,
+    height,
+  };
+  const info = await sharp(input).extract(area).webp(webp).toFile(output);
+  return { w: info.width, h: info.height };
+}
+
 async function buildSet(setName) {
   const srcDir = path.join(SRC, setName);
   const outDir = path.join(OUT, setName);
@@ -141,7 +164,8 @@ async function buildSet(setName) {
     const cuts = await Promise.all(
       targets.map(async (target) => {
         const outName = `m${index + 1}_${target.key}.webp`;
-        const size = await cutFromMaster(
+        const cut = config.pixelated ? cutPixels : cutFromMaster;
+        const size = await cut(
           path.join(srcDir, 'masters', file),
           target,
           path.join(outDir, outName),

@@ -44,5 +44,50 @@ Originals in `masters/` (free to use, listed so the licence can be checked later
 | set_flower/masters/hydrangeas.jpg | https://unsplash.com/photos/vs6a4EHj_Ro | Unsplash License (free, commercial use allowed); by Annie Spratt |
 | set_flower/masters/night-cactus-flower.jpg | https://unsplash.com/photos/XY-6PO8MkRA | Unsplash License (free, commercial use allowed); by Hà Nguyễn |
 | set_flower/masters/pink-roses.jpg | https://unsplash.com/photos/qEXFE5h0e8g | Unsplash License (free, commercial use allowed); by Alexandru Acea |
+| set_animals/masters/blue-seal.jpg | https://unsplash.com/photos/QkSS2qijn18 | Unsplash License (free, commercial use allowed); by Robert Woeger |
+| set_animals/masters/chameleon.jpg | https://unsplash.com/photos/wEIbBoPklos | Unsplash License (free, commercial use allowed); by Jesper Aggergaard |
+| set_animals/masters/cheeky-lemur.jpg | https://unsplash.com/photos/PXPDI3sQMI0 | Unsplash License (free, commercial use allowed); by Andriani Georgoulopoulou |
+| set_animals/masters/fluffy-alpaca.jpg | https://unsplash.com/photos/Z5Yha3jIHnc | Unsplash License (free, commercial use allowed); by Greg Lippert |
+| set_animals/masters/hugging-raccoon.jpg | https://unsplash.com/photos/5lq_93YTP4s | Unsplash License (free, commercial use allowed); by fr0ggy5 |
+| set_animals/masters/kangaroo.jpg | https://unsplash.com/photos/idGxCN0y4Fc | Unsplash License (free, commercial use allowed); by Matt Johnson |
+| set_animals/masters/laughing-dog.jpg | https://unsplash.com/photos/IV-EwnX6yEw | Unsplash License (free, commercial use allowed); by Yusuf Onuk |
+| set_animals/masters/meerkats.jpg | https://unsplash.com/photos/8NmGOkPliE0 | Unsplash License (free, commercial use allowed); by Joshua J. Cotten |
+| set_animals/masters/nosy-cow.jpg | https://unsplash.com/photos/CY6MLcLvdX0 | Unsplash License (free, commercial use allowed); by Wolfgang Hasselmann |
+| set_animals/masters/red-panda.jpg | https://unsplash.com/photos/Xl6FcgmFJ58 | Unsplash License (free, commercial use allowed); by Xiangkun ZHU |
+| set_animals/masters/smiling-ostrich.jpg | https://unsplash.com/photos/IkGPA9MBQUU | Unsplash License (free, commercial use allowed); by Yuriy Vinnicov |
+| set_animals/masters/squirrel-with-nut.jpg | https://unsplash.com/photos/rYZHmeH4dvQ | Unsplash License (free, commercial use allowed); by Vincent van Zalinge |
+| set_animals/masters/stern-owl.jpg | https://unsplash.com/photos/tpxnuebsy28 | Unsplash License (free, commercial use allowed); by Dirk van Wolferen |
+| set_animals/masters/toothy-camel.jpg | https://unsplash.com/photos/nHwrkS0pXxE | Unsplash License (free, commercial use allowed); by Sam |
+| set_animals/masters/yelling-sheep.jpg | https://unsplash.com/photos/bNboxBOJz00 | Unsplash License (free, commercial use allowed); by Darko Trajkovic |
+| set_animals/masters/yellow-schnauzer.jpg | https://unsplash.com/photos/8g0D8ZfFXyA | Unsplash License (free, commercial use allowed); by Alvan Nee |
+| set_animals/own-*.png | The project author's own photos | Own work |
+| set_city/masters/brooklyn-bridge.jpg | https://unsplash.com/photos/LGtJ44QWo_c | Unsplash License (free, commercial use allowed); by Kai Pilger |
+| set_city/masters/crossroad-lights.jpg | https://unsplash.com/photos/5LptPx7qF8c | Unsplash License (free, commercial use allowed); by Darien Attridge |
+| set_city/masters/guangzhou-bridge.jpg | https://unsplash.com/photos/tPhfHSEeGaI | Unsplash License (free, commercial use allowed); by Irina Iriser |
+| set_city/masters/highway-lights.jpg | https://unsplash.com/photos/4u2U8EO9OzY | Unsplash License (free, commercial use allowed); by Pawel Nolbert |
+| set_city/masters/moon-over-city.jpg | https://unsplash.com/photos/ddJ9PNYjric | Unsplash License (free, commercial use allowed); by Thula Na |
+| set_city/masters/moonlit-courtyard.jpg | https://unsplash.com/photos/psdV2Rl-GvU | Unsplash License (free, commercial use allowed); by cheng feng |
+| set_city/masters/old-town-lamp.jpg | https://unsplash.com/photos/9WaMafgxBIo | Unsplash License (free, commercial use allowed); by Yusuf Evli |
+| set_city/masters/osaka-umbrella.jpg | https://unsplash.com/photos/zgfysCfy0zg | Unsplash License (free, commercial use allowed); by Nicolas Caetano |
+| set_city/masters/rome-street.jpg | https://unsplash.com/photos/_TRzUy_WJ4k | Unsplash License (free, commercial use allowed); by Dylan Freedom |
+| set_city/masters/shibuya.jpg | https://unsplash.com/photos/07GF_gTsMPU | Unsplash License (free, commercial use allowed); by LoboStudio Hamburg |
+| set_city/masters/tokyo-neon-rain.jpg | https://unsplash.com/photos/yVUQlyRlJSw | Unsplash License (free, commercial use allowed); by Valentin BEAUVAIS |
+| set_city/masters/tokyo-pink-street.jpg | https://unsplash.com/photos/_noSmX8Kgoo | Unsplash License (free, commercial use allowed); by Jezael Melgoza |
+| set_city/masters/tokyo-taxi.jpg | https://unsplash.com/photos/1rmpyrBJyfg | Unsplash License (free, commercial use allowed); by Matthieu Bühler |
+| set_city/masters/tokyo-tower.jpg | https://unsplash.com/photos/eeUmYVTkFg4 | Unsplash License (free, commercial use allowed); by Nihon Graphy |
+| set_city/masters/tower-bridge.jpg | https://unsplash.com/photos/VMJQbIoCn1Y | Unsplash License (free, commercial use allowed); by Elias Kipfer |
+| set_city/masters/turquoise-shop.jpg | https://unsplash.com/photos/rHvBQyfLPjk | Unsplash License (free, commercial use allowed); by Ciaran O'Brien |
+| set_pixel/masters/autumn-forest.png | https://opengameart.org/content/forest-background | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/clouds-over-mountains.png | https://opengameart.org/content/background-clouds-and-mountains-parallax | CC0; by FabinhoSC; panorama put together from the pack's layers or preview |
+| set_pixel/masters/mars.png | https://opengameart.org/content/mars-background-pixel-art | CC0; by Quantiset; panorama put together from the pack's layers or preview |
+| set_pixel/masters/meadow.png | https://opengameart.org/content/country-side-platform-tiles | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/mountains-at-dusk.png | https://opengameart.org/content/mountain-at-dusk-background | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/neon-city.png | https://opengameart.org/content/warped-city | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/night-factory.png | https://opengameart.org/content/industrial-parallax-background | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/ocean-day.png | https://opengameart.org/content/warped-ocean-view | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/ocean-evening.png | https://opengameart.org/content/warped-ocean-view | CC0; by ansimuz; panorama put together from the pack's layers or preview |
+| set_pixel/masters/peaks-and-forest.png | https://opengameart.org/content/pixel-art-mountains-parallax | CC0; by DustDFG; panorama put together from the pack's layers or preview |
+| set_pixel/masters/sakura-river.png | https://opengameart.org/content/animated-cityscape-backgroundwallpaper | CC0; by kotnaszynce; panorama put together from the pack's layers or preview |
+| set_pixel/masters/violet-city.png | https://opengameart.org/content/parallax-city-night-4-colors | CC0; by FisherG; panorama put together from the pack's layers or preview |
 
 The older images directly in `set_*/` have no recorded source.
