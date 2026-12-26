@@ -34,10 +34,12 @@ execSync('npm run build --silent', { cwd: root, stdio: 'inherit' });
 const SERVED = ['build/', 'store/', 'images/', 'icons/'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const missing = new Set();
 const server = createServer((req, res) => {
   const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
   const file = path.join(root, rel);
   if (!SERVED.some((dir) => rel.startsWith(dir)) || !file.startsWith(root) || !existsSync(file)) {
+    if (rel !== 'favicon.ico') missing.add(rel);
     res.writeHead(404).end();
     return;
   }
@@ -69,4 +71,8 @@ try {
   }
 } finally {
   server.close();
+}
+if (missing.size) {
+  console.error(`✖ files missing in the shots: ${[...missing].join(', ')}`);
+  process.exit(1);
 }
