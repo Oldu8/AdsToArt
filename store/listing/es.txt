@@ -1,0 +1,32 @@
+Convierte los anuncios en arte. AdsToArt cambia los banners de la página por imágenes: un cuadro, una galaxia, un avestruz que se ríe o un gato.
+
+Instálala, abre la ventana de la extensión y elige un tema. Eso es todo. Por ahora, la interfaz está en inglés.
+
+OCHO COLECCIONES
+• Espacio: planetas, galaxias y un róver en Marte
+• Cuadros: obras famosas, de La gran ola a El grito
+• Gatos: de los graciosos
+• Animales: retratos con carácter
+• Ciudad de noche: neón, lluvia y puentes
+• Flores oscuras: brillan sobre fondo negro
+• Pixel art: paisajes y ciudades en píxeles nítidos
+• Mix: una imagen de otra colección en cada hueco
+
+ADIVINA EL CUADRO
+Pulsa «?» sobre un cuadro, elige una respuesta y descubre un dato curioso. 20 cuadros famosos, 120 preguntas y tu puntuación en la ventana de la extensión.
+
+A LA MEDIDA
+• Las imágenes se recortan al tamaño del banner y nunca se deforman
+• Los anuncios se ocultan mientras carga la página, así que no aparecen ni un instante
+• Cambia de tema y las pestañas abiertas se actualizan al momento
+• ¿No te gusta una imagen? Ciérrala con ✕
+
+TÚ DECIDES
+• ¿Quieres apoyar un sitio? Pausa AdsToArt en él y volverán sus anuncios
+• Un solo interruptor lo apaga todo
+• Gratis y sin crear una cuenta
+
+PRIVACIDAD
+AdsToArt nunca recopila los sitios que visitas ni su contenido. Solo envía unas pocas estadísticas de uso anónimas, como el tema elegido y el número de anuncios reemplazados. Puedes desactivarlas en la ventana de la extensión: pulsa ⓘ.
+
+Algunos anuncios no se pueden reemplazar, por ejemplo los que van dentro de los vídeos. ¿Has visto una página donde algo falla? Escríbenos: https://github.com/Oldu8/AdsToArt/issues
