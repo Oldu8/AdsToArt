@@ -5,6 +5,7 @@ import {
 } from '../content_script/defaultWhiteList.js';
 import quiz from '../quiz/questions.json';
 import { score } from '../quiz/quizLogic.js';
+import { REVIEW_URL, afterAnswer, afterShown, shouldAsk } from './reviewPrompt.js';
 
 const DEFAULT_SET = 'set_space';
 const SETS = [
@@ -192,6 +193,26 @@ function renderQuiz(answers) {
   $('quiz-empty').hidden = right + wrong > 0;
 }
 
+// The review request takes the place of the support line, so the popup stays the same height.
+function showReview(visible) {
+  $('review').hidden = !visible;
+  $('support').hidden = visible;
+}
+
+function askForReview({ activeDays, review }) {
+  const working = state.enabled && Boolean(state.tabDomain) && !isPaused();
+  if (!shouldAsk({ activeDays, review, working })) return;
+  const answer = () => {
+    chrome.storage.local.set({ review: afterAnswer(review) });
+    showReview(false);
+  };
+  $('review-link').href = REVIEW_URL;
+  $('review-link').addEventListener('click', answer);
+  $('review-close').addEventListener('click', answer);
+  chrome.storage.local.set({ review: afterShown(review) });
+  showReview(true);
+}
+
 function render() {
   renderSelection(false);
   renderStatus();
@@ -327,7 +348,7 @@ async function init() {
   renderSets();
   const [sync, local, tabsList] = await Promise.all([
     chrome.storage.sync.get(['enabled', 'selectedSet', 'analytics', 'quiz']),
-    chrome.storage.local.get(['whitelist', 'quiz']),
+    chrome.storage.local.get(['whitelist', 'quiz', 'activeDays', 'review']),
     chrome.tabs.query({ active: true, currentWindow: true }),
   ]);
   state.enabled = sync.enabled ?? true;
@@ -341,6 +362,7 @@ async function init() {
   const url = tabsList[0]?.url || '';
   state.tabDomain = /^https?:/.test(url) ? normalizeDomain(url) : '';
   render();
+  askForReview(local);
   track('popup_open');
 }
 

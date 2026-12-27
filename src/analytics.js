@@ -90,10 +90,12 @@ export function dailyPing() {
     const { lastPing, replaced = 0 } = await chrome.storage.local.get(['lastPing', 'replaced']);
     if (lastPing === today) return;
     await chrome.storage.local.set({ lastPing: today, replaced: 0 });
-    const [{ enabled = true, selectedSet = 'set_space' }, { whitelist = [] }] = await Promise.all([
+    const [{ enabled = true, selectedSet = 'set_space' }, { whitelist = [], activeDays = 0 }] = await Promise.all([
       chrome.storage.sync.get(['enabled', 'selectedSet']),
-      chrome.storage.local.get(['whitelist']),
+      chrome.storage.local.get(['whitelist', 'activeDays']),
     ]);
+    // Never sent: only tells the popup when to ask for a review.
+    if (enabled) await chrome.storage.local.set({ activeDays: activeDays + 1 });
     await track('daily_active', {
       set: selectedSet,
       enabled: enabled ? 'on' : 'off',

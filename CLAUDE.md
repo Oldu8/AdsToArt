@@ -33,6 +33,7 @@ src/
   popup/
     popup.html                   # Extension popup UI
     popup.js                     # Status, switch, sets, paused sites
+    reviewPrompt.js              # Pure rules: when to ask for a store review (tested by npm test)
     index.css                    # Popup styles (silver / graphite / yellow, Archivo + Doto)
 
 assets/sets/set_*/               # Image sources (PNG, optional masters/, set.json)
@@ -177,6 +178,8 @@ Chrome caps popups at 800×600 — keep total height under ~580px (now ~508).
 - **Art sets**: keycaps radiogroup, list of sets in `SETS` in popup.js.
 - **Paused sites**: pause/resume the current tab's domain, add manually, list with Resume → `storage.local.whitelist`.
 
+- **Review request** ([reviewPrompt.js](src/popup/reviewPrompt.js)): replaces the support line in the footer after 5 days of use,
+  only where the art works; gone for good after a click, ✕ or 3 popups. State: `storage.local.activeDays`, `storage.local.review`.
 - **Quiz**: right/wrong totals, progress per painting, switch for the "?" button (`storage.sync.quiz`).
 
 All settings apply to open tabs immediately (content script listens to `storage.onChanged`).
