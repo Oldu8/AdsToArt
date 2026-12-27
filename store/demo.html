@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AdsToArt — demo video</title>
+    <!--
+      Scene for the launch video, 1270×760. Recorded by scripts/demo.mjs (npm run demo).
+      The page runs the real content bundle and the popup is the real one. They share one fake
+      chrome.storage, so clicks in the popup change the page exactly as in the extension.
+    -->
+    <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('/build/popup/fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+        font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+      }
+      :root { --graphite: #2b2d31; --silver: #d9dadc; --yellow: #ffc93c; --ink-2: #5e6168; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; width: 1270px; height: 760px; overflow: hidden; position: relative;
+        background: radial-gradient(120% 90% at 85% 10%, #eceded 0%, var(--silver) 55%, #c9cacd 100%);
+        color: var(--graphite); font-family: 'Archivo', system-ui, sans-serif;
+      }
+      .win { position: absolute; left: 26px; top: 26px; width: 830px; height: 708px; background: #f6f5f2; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 30px 60px -20px rgba(20, 22, 26, 0.45), 0 0 0 1px rgba(20, 22, 26, 0.12); }
+      .bar { height: 40px; background: var(--graphite); display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+      .bar i { width: 12px; height: 12px; border-radius: 50%; background: #5e6168; }
+      .bar i:first-child { background: var(--yellow); }
+      .url { flex: 1; margin: 0 6px 0 14px; height: 24px; border-radius: 12px; background: #3c3f45; color: #c9cacd;
+        font: 500 12px/24px system-ui, sans-serif; padding: 0 14px; }
+      .bar img { width: 20px; height: 20px; }
+      /* 1200 px of page (the site without its side margins) in 830 px */
+      #site { border: 0; width: 1200px; height: 966px; transform: scale(0.6917); transform-origin: 0 0; }
+      .caption { position: absolute; left: 882px; top: 26px; width: 370px; height: 150px; display: flex; align-items: center; }
+      .caption h1 { position: absolute; margin: 0; font-weight: 900; font-stretch: 112%; font-size: 47px; line-height: 1.08; letter-spacing: -1px;
+        opacity: 0; transform: translateY(10px); transition: opacity 0.25s, transform 0.25s; }
+      .caption h1.on { opacity: 1; transform: none; }
+      em { font-style: normal; background: var(--yellow); padding: 0 9px; border-radius: 6px; }
+      .popwrap { position: absolute; left: 882px; top: 198px; width: 360px; height: 508px; border-radius: 10px; overflow: hidden;
+        box-shadow: 0 24px 50px -14px rgba(20, 22, 26, 0.55), 0 0 0 1px rgba(20, 22, 26, 0.2); }
+      #popup { border: 0; width: 360px; height: 508px; display: block; }
+      #cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; transform: translate(1080px, 740px);
+        transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
+      #cursor.down svg { transform: scale(0.82); }
+      #cursor svg { transform-origin: 0 0; transition: transform 0.08s; display: block; }
+      .end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center;
+        background: radial-gradient(120% 90% at 85% 10%, #eceded 0%, var(--silver) 55%, #c9cacd 100%); opacity: 0; transition: opacity 0.35s; }
+      .end.on { opacity: 1; }
+      .end img { width: 104px; height: 104px; }
+      .end h1 { margin: 26px 0 0; font-weight: 900; font-stretch: 115%; font-size: 82px; line-height: 1; letter-spacing: -1.5px; }
+      .end p { margin: 24px 0 0; font-size: 27px; font-weight: 600; color: var(--ink-2); }
+    </style>
+  </head>
+  <body>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><div class="url">themeridian.news/science/observatory</div><img src="/icons/icon128.png" alt="" /></div>
+      <iframe id="site" scrolling="no" title="Page"></iframe>
+    </div>
+    <div class="caption">
+      <h1 data-c="0">Just another page of ads</h1>
+      <h1 data-c="1">Now they are <em>art</em></h1>
+      <h1 data-c="2">Pick your <em>theme</em></h1>
+    </div>
+    <div class="popwrap"><iframe id="popup" scrolling="no" title="Popup"></iframe></div>
+    <div id="cursor"><svg viewBox="0 0 26 26" width="26" height="26"><path d="M3 2v19l5-4.6 3.3 7.4 3.4-1.5-3.3-7.3H18z" fill="#111" stroke="#fff" stroke-width="1.6" /></svg></div>
+    <div class="end">
+      <img src="/icons/icon128.png" alt="" />
+      <h1>Turn ads into <em>art</em></h1>
+      <p>AdsToArt · free Chrome extension</p>
+    </div>
+
+    <script>
+      // One storage for the page and the popup, with change events like chrome.storage.
+      const listeners = [];
+      const stores = { sync: { enabled: false, selectedSet: 'set_painting' }, local: { whitelist: [] } };
+      const area = (name) => ({
+        get: async (keys) => Object.fromEntries([].concat(keys).filter((k) => k in stores[name]).map((k) => [k, stores[name][k]])),
+        set: async (values) => {
+          const changes = {};
+          for (const [k, v] of Object.entries(values)) changes[k] = { oldValue: stores[name][k], newValue: v };
+          Object.assign(stores[name], values);
+          listeners.forEach((fn) => fn(changes, name));
+        },
+      });
+      window.demoChrome = {
+        runtime: { getURL: (p) => `/${p}` },
+        storage: { sync: area('sync'), local: area('local'), onChanged: { addListener: (fn) => listeners.push(fn) } },
+        tabs: { query: async () => [{ url: 'https://themeridian.news/science/observatory' }] },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const slow = Number(new URLSearchParams(location.search).get('slow') || 1); // the recorder plays it slower
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms * slow));
+      const caption = (n) => document.querySelectorAll('[data-c]').forEach((el) => el.classList.toggle('on', el.dataset.c === String(n)));
+
+      async function click(find) {
+        const node = find($('popup').contentDocument);
+        const box = node.getBoundingClientRect();
+        const at = $('popup').getBoundingClientRect();
+        $('cursor').style.transform = `translate(${at.x + box.x + box.width / 2 - 3}px, ${at.y + box.y + box.height / 2 - 2}px)`;
+        await sleep(620);
+        $('cursor').classList.add('down');
+        await sleep(90);
+        node.click();
+        await sleep(90);
+        $('cursor').classList.remove('down');
+      }
+      const pick = (set) => click((doc) => doc.querySelector(`.cartridge[data-set="${set}"]`));
+
+      async function play() {
+        await sleep(1700);
+        await click((doc) => doc.querySelector('.rocker-body'));
+        caption(1);
+        await sleep(2300);
+        caption(2);
+        for (const set of ['set_space', 'set_animals', 'set_city', 'set_pixel']) {
+          await pick(set);
+          await sleep(1000);
+        }
+        document.querySelector('.end').classList.add('on');
+        await sleep(2400);
+        window.demoDone = true;
+      }
+
+      (async () => {
+        const seed = new URLSearchParams(location.search).get('seed') || '21';
+        const html = await (await fetch('/build/popup/popup.html')).text();
+        const doc = $('popup').contentDocument;
+        doc.open();
+        doc.write(html.replace('<head>', '<head><base href="/build/popup/"><style>*{outline:none!important}</style><script>window.chrome = parent.demoChrome<\/script>'));
+        doc.close();
+        const site = $('site');
+        const loaded = new Promise((r) => site.addEventListener('load', r, { once: true }));
+        site.src = `/store/site.html?art=live&seed=${seed}`;
+        await loaded;
+        // the site is 1200 px wide here, so its own side margins stay out of the picture
+        site.contentDocument.head.insertAdjacentHTML('beforeend', '<style>body{overflow:hidden}</style>');
+        caption(0);
+        await document.fonts.ready;
+        await sleep(800);
+        window.demoPlay = play; // the recorder starts it with the first frame
+        if (new URLSearchParams(location.search).has('play')) play();
+      })();
+    </script>
+  </body>
+</html>
