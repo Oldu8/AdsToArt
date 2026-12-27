@@ -7,5 +7,5 @@ VERSION=$(node -p "require('./manifest.json').version")
 OUT="dist/adstoart-$VERSION.zip"
 mkdir -p dist
 rm -f "$OUT"
-zip -qr "$OUT" manifest.json build icons/icon*.png images -x '*.DS_Store' '*.map'
+zip -qr "$OUT" manifest.json _locales build icons/icon*.png images -x '*.DS_Store' '*.map'
 echo "$OUT ($(du -h "$OUT" | cut -f1))"

@@ -1,0 +1,32 @@
+Mach aus Werbung Kunst. AdsToArt ersetzt die Banner auf einer Seite durch Bilder: ein Gemälde, eine Galaxie, einen lachenden Strauß oder eine Katze.
+
+Installieren, das Erweiterungsfenster öffnen, Thema wählen. Das ist alles. Die Oberfläche ist vorerst auf Englisch.
+
+ACHT SAMMLUNGEN
+• Weltraum: Planeten, Galaxien und ein Mars-Rover
+• Gemälde: berühmte Werke, von der Großen Welle bis zum Schrei
+• Katzen: die lustigen
+• Tiere: Porträts mit Charakter
+• Stadt bei Nacht: Neon, Regen und Brücken
+• Dunkle Blumen: leuchtende Blüten auf Schwarz
+• Pixel-Art: Landschaften und Städte in scharfen Pixeln
+• Mix: auf jedem Platz ein Bild aus einer anderen Sammlung
+
+ERRATE DAS GEMÄLDE
+Klick auf „?“ auf einem Gemälde, wähle eine Antwort und erfahre etwas Spannendes darüber. 20 berühmte Gemälde, 120 Fragen, und deinen Punktestand siehst du im Erweiterungsfenster.
+
+PASST GENAU
+• Bilder werden auf die Größe des Banners zugeschnitten und nie verzerrt
+• Werbung wird schon beim Laden ausgeblendet und blitzt nicht kurz auf
+• Wechsle das Thema, und offene Tabs ändern sich sofort
+• Ein Bild gefällt dir nicht? Schließ es mit ✕
+
+DU ENTSCHEIDEST
+• Du möchtest eine Website unterstützen? Pausiere AdsToArt dort, und ihre Werbung ist wieder da
+• Ein Schalter schaltet alles aus
+• Kostenlos und ohne Konto
+
+DATENSCHUTZ
+AdsToArt erfasst nie, welche Websites du besuchst oder was darauf steht. Die Erweiterung sendet nur wenige anonyme Nutzungsdaten, etwa das gewählte Thema und die Anzahl der ersetzten Anzeigen. Du kannst sie im Erweiterungsfenster abschalten: Klick auf ⓘ.
+
+Manche Werbung lässt sich nicht ersetzen, zum Beispiel in Videos. Auf einer Seite stimmt etwas nicht? Schreib uns: https://github.com/Oldu8/AdsToArt/issues

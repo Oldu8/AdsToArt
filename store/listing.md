@@ -1,7 +1,10 @@
 # Chrome Web Store listing
 
 Paste by hand in the developer dashboard (Store listing). Keep it true: check it whenever sets, the quiz or stats change.
-The short summary comes from `description` in manifest.json (132 characters at most) and changes with a release.
+The short summary comes from `_locales/<language>/messages.json` (132 characters at most) and changes with a release.
+
+Other languages: `listing/uk.txt`, `ru.txt`, `es.txt`, `de.txt`. The dashboard offers a language only once a package
+with its `_locales` folder is uploaded. Change them together with the English text below.
 
 Screenshots: `store/screenshots/1…5`, in this order. Small promo tile: `promo-tile-440x280.png`.
 
