@@ -13,6 +13,8 @@ Everything it does on a page happens locally in your browser.
   of paused sites in local storage. Chrome syncs settings between your own
   devices; AdsToArt has no server.
 - Your quiz answers, in local storage. They are never sent anywhere.
+- How many days you have used AdsToArt, in local storage, to ask for a review
+  once and not too early. It is never sent anywhere.
 
 ## Anonymous usage stats
 

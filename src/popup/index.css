@@ -739,6 +739,27 @@ input {
   font-size: 12px;
 }
 
+.review-close {
+  /* Bigger click area without a taller footer. */
+  margin: -4px -6px -4px 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.review-close:hover {
+  background: var(--recess);
+  color: var(--ink);
+}
+
+#review a {
+  margin-left: auto;
+}
+
 .footer a {
   color: var(--ink);
   font-weight: 640;
